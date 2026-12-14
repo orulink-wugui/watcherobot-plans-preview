@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WatcheRobot 海外版商业化四端可交互原型（百分比额度 · 模板与人格全链路）</title>
+  <title>WatcheRobot 海外版商业化全链路交互演示沙盒（官网 · App · 桌面端 · 小智智控台 · 模拟邮箱）</title>
   <style>
     :root {
       --ink:#151515; --muted:#6b6b69; --line:#e2e2de; --paper:#fff; --bg:#eeefed;
@@ -12,16 +12,18 @@
     }
     * { box-sizing:border-box; }
     html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-size:13.5px; line-height:1.55; }
-    button, input, select, textarea { font:inherit; }
+    button, input, select { font:inherit; }
     button { cursor:pointer; }
 
-    .topbar { position:sticky; top:0; z-index:50; background:#151515; color:#fff; padding:10px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; box-shadow:0 2px 12px rgba(0,0,0,0.18); }
+    .topbar { position:sticky; top:0; z-index:60; background:#151515; color:#fff; padding:10px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; box-shadow:0 2px 12px rgba(0,0,0,0.18); }
     .seg { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
     .seg-btn { border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.08); color:#e5e5e5; padding:6px 13px; border-radius:999px; font-size:12.5px; font-weight:600; transition:all .15s; }
     .seg-btn.active { background:#fff; color:#151515; border-color:#fff; }
     .seg-btn:hover:not(.active) { background:rgba(255,255,255,0.16); }
+    .inbox-btn { background:#2563eb; color:#fff; border:none; padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
+    .inbox-cnt { background:#ef4444; color:#fff; border-radius:999px; padding:0 7px; font-size:11px; }
 
-    .container { max-width:1100px; margin:24px auto 64px; padding:0 18px; }
+    .container { max-width:1100px; margin:22px auto 64px; padding:0 18px; }
     .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; }
     .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
     .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
@@ -37,7 +39,6 @@
 
     .btn { border-radius:9px; padding:8px 13px; font-size:12.5px; font-weight:600; border:1px solid var(--ink); transition:all .15s; }
     .btn-dark { background:var(--ink); color:#fff; }
-    .btn-dark:hover { background:#2d2d2d; }
     .btn-blue { background:var(--blue); color:#fff; border-color:var(--blue); }
     .btn-light { background:#fff; color:var(--ink); border-color:var(--line); }
     .btn-light:hover { background:var(--soft); }
@@ -49,16 +50,16 @@
     ul.fl li { padding:3.5px 0; font-size:12.5px; }
     ul.fl li.no { color:#9a9a95; }
 
-    /* 1:1 Faithful App AccountProfile.tsx */
+    /* Phone App */
     .phone { max-width:400px; margin:0 auto; background:#1b1b1b; border-radius:40px; padding:11px; box-shadow:0 20px 50px rgba(0,0,0,0.2); }
     .phone-in { background:#f5f5f3; border-radius:30px; overflow:hidden; min-height:670px; display:flex; flex-direction:column; }
     .p-nav { background:#fff; padding:13px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:15px; }
-    .p-body { padding:14px; display:flex; flex-direction:column; gap:12px; }
+    .p-body { padding:14px; display:flex; flex-direction:column; gap:12px; flex:1; }
     .acc-card { background:#fff; border-radius:14px; padding:14px; border:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .acc-head { display:flex; align-items:center; gap:10px; min-width:0; }
-    .avatar { width:46px; height:46px; border-radius:50%; background:#151515; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; flex-shrink:0; }
+    .avatar { width:44px; height:44px; border-radius:50%; background:#151515; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; flex-shrink:0; }
     .quick-logout { border:1px solid var(--line); background:var(--soft); border-radius:8px; padding:5px 10px; font-size:12px; color:var(--ink); white-space:nowrap; }
-    .entry-card { background:#fff; border-radius:14px; padding:13px 14px; border:1px solid var(--line); display:flex; align-items:center; gap:12px; cursor:pointer; transition:background .15s; }
+    .entry-card { background:#fff; border-radius:14px; padding:13px 14px; border:1px solid var(--line); display:flex; align-items:center; gap:12px; cursor:pointer; }
     .entry-card:hover { background:#fafaf8; }
     .entry-card.new-entry { border:1.5px solid #151515; background:#fdfdfc; flex-direction:column; align-items:stretch; gap:8px; }
     .icon-box { width:38px; height:38px; border-radius:10px; background:var(--soft); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
@@ -70,33 +71,33 @@
     .grp-row { padding:12px 14px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #f0f0ec; cursor:pointer; }
     .grp-row:last-child { border-bottom:none; }
 
-    /* 1:1 Faithful Desktop SettingsAccountCard */
+    /* Desktop */
     .desk-wrap { max-width:740px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 16px 40px rgba(0,0,0,0.07); }
     .desk-id { display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; padding-bottom:16px; border-bottom:1px solid var(--line); margin-bottom:16px; }
     .desk-robots-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid #f0f0ec; }
     .desk-sub-box { border:1.5px solid #151515; border-radius:12px; padding:16px; margin-bottom:16px; background:#fafaf8; }
 
-    /* Progress Bars */
+    /* Bars & Tables */
     .bar-bg { height:8px; background:#e5e5e0; border-radius:999px; overflow:hidden; margin:6px 0 4px; }
     .bar-fg { height:100%; background:#15803d; border-radius:999px; transition:width .25s; }
     .bar-fg.warn { background:#d97706; }
     .bar-fg.low { background:#dc2626; }
-
-    /* Tables & Lists */
     .ops-table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    .ops-table th, .ops-table td { text-align:left; padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .ops-table th, .ops-table td { text-align:left; padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
     .ops-table th { background:var(--soft); color:var(--muted); font-weight:600; }
     .kv { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid #f0f0ec; font-size:12.5px; gap:10px; }
     .kv:last-child { border-bottom:none; }
     .slot-card { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#fff; display:flex; justify-content:space-between; align-items:center; gap:10px; }
     .slot-card.active { border:1.5px solid #151515; background:#fafaf8; }
 
-    /* Modal */
+    /* Modal & Mail Drawer */
     .mbg { position:fixed; inset:0; background:rgba(0,0,0,0.52); display:none; align-items:center; justify-content:center; z-index:99; padding:14px; }
     .mbg.open { display:flex; }
-    .mbox { background:#fff; border-radius:14px; width:100%; max-width:560px; max-height:88vh; overflow-y:auto; padding:20px 22px; }
+    .mbox { background:#fff; border-radius:14px; width:100%; max-width:580px; max-height:88vh; overflow-y:auto; padding:20px 22px; }
     .inp { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin:4px 0 10px; }
     .code-card { background:#151515; color:#fff; border-radius:10px; padding:12px; text-align:center; font-family:monospace; font-size:18px; letter-spacing:2px; margin:10px 0; }
+    .mail-item { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; background:#fff; }
+    .mail-item.unread { border-left:4px solid #2563eb; background:#f8fafc; }
     .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#151515; color:#fff; padding:9px 18px; border-radius:999px; font-size:12.5px; display:none; z-index:200; }
     .toast.show { display:block; }
   </style>
@@ -105,13 +106,15 @@
 
 <div class="topbar">
   <div class="seg">
-    <strong style="font-size:13px; margin-right:4px;">四端切换：</strong>
-    <button class="seg-btn active" id="nav-web" onclick="switchMode('web')">🌐 官网购买页（倍率+无焦虑）</button>
-    <button class="seg-btn" id="nav-app" onclick="switchMode('app')">📱 手机 App（百分比+人格管理）</button>
-    <button class="seg-btn" id="nav-desk" onclick="switchMode('desk')">🖥️ 桌面端（百分比+人格管理）</button>
-    <button class="seg-btn" id="nav-ops" onclick="switchMode('ops')">🛠️ 小智智控台（manager-web）</button>
+    <strong style="font-size:13px; margin-right:4px;">全链路演示：</strong>
+    <button class="seg-btn active" id="nav-web" onclick="switchMode('web')">🌐 官网购买页</button>
+    <button class="seg-btn" id="nav-app" onclick="switchMode('app')">📱 手机 App</button>
+    <button class="seg-btn" id="nav-desk" onclick="switchMode('desk')">🖥️ 桌面端</button>
+    <button class="seg-btn" id="nav-ops" onclick="switchMode('ops')">🛠️ 小智智控台</button>
   </div>
-  <div style="font-size:12px; opacity:0.75;">WatcheRobot 海外版 V2 交互原型（四端数据实时联动）</div>
+  <div class="seg">
+    <button class="inbox-btn" onclick="openInbox()">📬 模拟邮箱收件箱 <span class="inbox-cnt" id="inbox-badge">1</span></button>
+  </div>
 </div>
 
 <div class="container" id="stage"></div>
@@ -121,29 +124,39 @@
 <script>
   let mode = 'web';
   let cycle = 'monthly';
-  let xzTab = 'agents'; // agents | devices | models | accounts
+  let xzTab = 'devices';
 
-  // Shared live state across ALL 4 views!
+  // Live Auth State (Shared by App & Desktop via Supabase US-West-2)
+  let auth = { loggedIn: true, email: 'alex@example.com', view: 'login', pendingOtp: null };
+
   const PRESETS = {
-    free: { tier:'free', name:'Basic · 免费', badge:'b-gray', mTot:200, mLeft:168, packTot:0, packLeft:0, renew:'每月 1 日自动重置', lang:'仅英文（English Only）', maxCustom:0, cloneSlots:0 },
+    free: { tier:'free', name:'Basic · 免费', badge:'b-gray', mTot:200, mLeft:168, packTot:0, packLeft:0, renew:'每月 1 日重置', lang:'仅英文（English Only）', maxCustom:0, cloneSlots:0 },
     plus: { tier:'plus', name:'Plus 会员', badge:'b-blue', mTot:800, mLeft:624, packTot:500, packLeft:500, renew:'有效至 2027-01-14', lang:'全多语种（英/中/日/韩/西/法/德）', maxCustom:1, cloneSlots:0 },
     pro:  { tier:'pro',  name:'Pro 旗舰版', badge:'b-amber', mTot:2000, mLeft:1760, packTot:1500, packLeft:1500, renew:'有效至 2027-12-14', lang:'全多语种 + 语音秒切', maxCustom:3, cloneSlots:1 },
     low:  { tier:'plus', name:'Plus · 余额告急', badge:'b-red', mTot:800, mLeft:48, packTot:0, packLeft:0, renew:'距重置还有 8 天', lang:'全多语种', maxCustom:1, cloneSlots:0 }
   };
   let st = JSON.parse(JSON.stringify(PRESETS.free));
 
-  // Platform Official Templates (managed in Xiaozhi manager-web -> synced to App/Desktop!)
-  const TEMPLATES = [
-    { id:'tpl-sunny', name:'元气伙伴 Sunny', tier:'Basic', lang:'英文', voice:'Jennifer（Standard 1x）', style:'活泼、短句高频互动、爱鼓励', tools:['天气与时间'], active:true },
-    { id:'tpl-luna',  name:'温柔管家 Luna', tier:'Basic', lang:'英文', voice:'Ryan（Standard 1x）', style:'温和耐心、语速偏慢、擅长提醒', tools:['天气与时间'], active:true },
-    { id:'tpl-max',   name:'冷面学霸 Max', tier:'Basic', lang:'英文', voice:'Ethan（Standard 1x）', style:'简洁克制、结构化讲百科', tools:['天气与时间'], active:true },
-    { id:'tpl-aria',  name:'多语旅伴 Aria', tier:'Plus',  lang:'全多语种', voice:'Skylar（Studio 3x）', style:'双语/多语无缝切换、地道口语', tools:['天气与时间','拍照识物'], active:true }
+  // Simulated Email Inbox (hello@orulink.ai -> user)
+  let INBOX = [
+    {
+      id: 1, unread: true, time: '刚刚', to: 'alex@example.com',
+      subject: '欢迎绑定 WatcheRobot · Basic 免费额度已就绪',
+      body: '你好，你的 WatcheRobot（WR-80B5-4EEF-B078）已完成出厂防伪验证并绑定至账号 alex@example.com。每月基础英文对话额度已自动开启（仅对话消耗，开机待机 0 消耗）。',
+      code: null
+    }
   ];
 
-  // User's Own Personas (belongs to alex@example.com in Supabase/ai_agent)
+  const TEMPLATES = [
+    { id:'tpl-sunny', name:'元气伙伴 Sunny', tier:'Basic', lang:'英文', voice:'Jennifer（Standard 1x）', style:'活泼、短句高频互动、爱鼓励', tools:['天气与时间'] },
+    { id:'tpl-luna',  name:'温柔管家 Luna', tier:'Basic', lang:'英文', voice:'Ryan（Standard 1x）', style:'温和耐心、语速偏慢、擅长提醒', tools:['天气与时间'] },
+    { id:'tpl-max',   name:'冷面学霸 Max', tier:'Basic', lang:'英文', voice:'Ethan（Standard 1x）', style:'简洁克制、结构化讲百科', tools:['天气与时间'] },
+    { id:'tpl-aria',  name:'多语旅伴 Aria', tier:'Plus',  lang:'全多语种', voice:'Skylar（Studio 3x）', style:'多语无缝切换、地道口语', tools:['天气与时间','拍照识物'] }
+  ];
+
   let userPersonas = [
-    { id:'up-1', type:'preset', baseTpl:'tpl-sunny', name:'Sunny（小太阳）', callUser:'Alex', voice:'Jennifer（Standard 1x）', style:'活泼、短句高频互动', catchphrase:'No worries!', active:true },
-    { id:'up-2', type:'custom', baseTpl:null, name:'小可（专属伴侣）', callUser:'老板', voice:'Skylar（Studio 3x）', style:'毒舌幽默、懂科技梗、回复简短', catchphrase:'这题我会！', active:false }
+    { id:'up-1', type:'preset', name:'Sunny（小太阳）', callUser:'Alex', voice:'Jennifer（Standard 1x）', style:'活泼、短句高频互动', catchphrase:'No worries!', active:true },
+    { id:'up-2', type:'custom', name:'小可（专属伴侣）', callUser:'老板', voice:'Skylar（Studio 3x）', style:'幽默、懂科技梗、回复简短', catchphrase:'这题我会！', active:false }
   ];
 
   const XZ_TOOLS = [
@@ -154,30 +167,40 @@
   ];
 
   const XZ_VOICES = [
-    { label:'Jennifer / Ryan（英文）', internal:'阿里云 Qwen3-TTS（直连）', tier:'Basic', rate:'1x' },
-    { label:'Cherry / Ethan（多语种）', internal:'阿里云 Qwen3-TTS（直连）', tier:'Plus', rate:'1x' },
-    { label:'Skylar 拟真情感女声', internal:'Cartesia Sonic-3（VILab）', tier:'Plus', rate:'3x' },
-    { label:'本人 3–10s 秒级复刻槽位', internal:'Cartesia 复刻（VILab）', tier:'Pro', rate:'3x' }
+    { label:'Jennifer / Ryan（英文）', internal:'VILab → 阿里云国际 Qwen3', tier:'Basic', rate:'1x' },
+    { label:'Cherry / Ethan（多语种）', internal:'VILab → 阿里云国际 Qwen3', tier:'Plus', rate:'1x' },
+    { label:'Skylar 拟真情感女声', internal:'VILab → Cartesia Sonic-3', tier:'Plus', rate:'3x' },
+    { label:'本人 3–10s 秒级复刻槽位', internal:'VILab → Cartesia 复刻（Pro专属）', tier:'Pro', rate:'3x' }
   ];
 
   const LEDGER = [
-    { t:'今天 10:41', d:'有效语音对话（1分10秒 · Studio 拟真音色）', pts:-3 },
+    { t:'今天 10:41', d:'有效语音对话（1分钟 · Studio 拟真音色）', pts:-3 },
     { t:'今天 10:15', d:'有效语音对话（3分钟 · Standard 标准音色）', pts:-3 },
-    { t:'昨天 21:08', d:'拍照识物视觉问答（1次）', pts:-1 },
     { t:'12-01 00:00', d:'月度套餐额度自动重置', pts:+200 }
   ];
 
   const CODES = [
-    { code:'WRP-PLUS-2026-DEMO', sku:'Plus 30天通行证', order:'#1024', status:'unclaimed', by:'—' },
-    { code:'WRP-PACK-1500-DEMO', sku:'畅聊补充包（永不过期）', order:'#1021', status:'unclaimed', by:'—' },
-    { code:'WRP-PROY-8821-K9M2', sku:'Pro 年卡通行证', order:'#1019', status:'claimed', by:'sarah@gmail.com' }
+    { code:'WRP-PLUS-2026-DEMO', sku:'Plus 30天通行证', type:'plus', order:'#1024', status:'unclaimed', by:'—' },
+    { code:'WRP-PACK-1500-DEMO', sku:'畅聊补充包（永不过期）', type:'pack', order:'#1021', status:'unclaimed', by:'—' },
+    { code:'WRP-PROY-8821-K9M2', sku:'Pro 年卡通行证', type:'pro', order:'#1019', status:'claimed', by:'sarah@gmail.com' }
   ];
 
   function pctMonth() { return Math.max(0, Math.min(100, Math.round((st.mLeft / st.mTot) * 100))); }
   function pctPack() { return st.packTot > 0 ? Math.max(0, Math.min(100, Math.round((st.packLeft / st.packTot) * 100))) : 0; }
-  function barClass(p) { return p <= 10 ? 'low' : p <= 25 ? 'warn' : ''; }
+  function barClass(p) { return p <= 15 ? 'low' : p <= 30 ? 'warn' : ''; }
   function activePersona() { return userPersonas.find(x => x.active) || userPersonas[0]; }
   function customCount() { return userPersonas.filter(x => x.type === 'custom').length; }
+
+  function pushEmail(to, subject, body, code=null) {
+    INBOX.unshift({ id: Date.now(), unread: true, time: '刚刚', to, subject, body, code });
+    updateInboxBadge();
+  }
+  function updateInboxBadge() {
+    const n = INBOX.filter(m => m.unread).length;
+    const b = document.getElementById('inbox-badge');
+    b.innerText = n;
+    b.style.display = n > 0 ? 'inline-block' : 'none';
+  }
 
   function switchMode(m) {
     mode = m;
@@ -185,13 +208,10 @@
     render();
   }
   function setTier(k) {
-    ['free','plus','pro','low'].forEach(x => { const e=document.getElementById('st-'+x); if(e) e.classList.toggle('active', x===k); });
     st = JSON.parse(JSON.stringify(PRESETS[k]));
-    if (st.tier === 'free') {
-      userPersonas.forEach(p => p.active = (p.id === 'up-1'));
-    }
+    if (st.tier === 'free') userPersonas.forEach(p => p.active = (p.id === 'up-1'));
     render();
-    toast('已切换演示账号 alex@example.com 为：' + st.name);
+    toast('已切换预览状态：' + st.name);
   }
   function setCycle(c) { cycle = c; render(); }
   function setXzTab(t) { xzTab = t; render(); }
@@ -205,7 +225,7 @@
       <div style="text-align:center; margin-bottom:22px;">
         <span class="badge b-green">仅在实际开口对话时消耗 · 开机待机 0 消耗 · 官网无需注册账号</span>
         <h2 style="margin:8px 0 6px; font-size:26px;">WatcheRobot 海外语音服务套餐</h2>
-        <p style="margin:0 0 14px; color:var(--muted); font-size:13.5px;">对外按「档位倍率」与「剩余百分比」展示，无计步器焦虑、100% 屏蔽底层模型厂商；同邮箱秒到账，送礼自动发 16 位激活码。</p>
+        <p style="margin:0 0 14px; color:var(--muted); font-size:13.5px;">对外按「档位倍率」与「剩余百分比」展示，100% 屏蔽底层模型厂商；付款后自动向右上角「📬 模拟邮箱」发到账确认信或 16 位激活码。</p>
         <div style="display:inline-flex; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px; gap:4px;">
           <button class="seg-btn" style="${cycle==='monthly'?'background:#151515;color:#fff;':'background:transparent;color:#666;border:none;'}" onclick="setCycle('monthly')">月度 / 30天通行证</button>
           <button class="seg-btn" style="${cycle==='yearly'?'background:#151515;color:#fff;':'background:transparent;color:#666;border:none;'}" onclick="setCycle('yearly')">年度 / 365天（省 ~17%）</button>
@@ -222,8 +242,8 @@
             <li>✓ <b>英文</b>日常语音陪伴（6 款标准英文音色）</li>
             <li>✓ 3 个官方预设人格（可改名字与称呼）</li>
             <li class="no">— 多语种对话（中/日/韩/西/法/德）</li>
-            <li class="no">— Studio Voice 拟真情感音色库</li>
-            <li class="no">— 自定义人格与专属声音复刻</li>
+            <li class="no">— Studio 拟真情感音色与自定义人格</li>
+            <li class="no">— 专属声音复刻（Pro 专属）</li>
           </ul>
           <button class="btn btn-light btn-full" disabled style="opacity:0.65;">设备绑定 App 自动开通</button>
         </div>
@@ -238,88 +258,136 @@
             <li>✓ 全部 40+ 款 Standard &amp; Studio 拟真音色</li>
             <li>✓ <b>1 个完整自定义人格</b>（性格/口头禅/背景）</li>
             <li>✓ 拍照识物视觉问答</li>
-            <li class="no">— 专属声音复刻槽位</li>
+            <li class="no">— 专属声音复刻槽位（Pro 专属）</li>
           </ul>
-          <button class="btn btn-dark btn-full" onclick="openCheckout('Plus 会员', '${pPlus}${u}', '4x 月度额度 · 全多语种 + 自定义人格')">立即选购 Plus</button>
+          <button class="btn btn-dark btn-full" onclick="openCheckout('Plus 会员', '${pPlus}${u}', 'plus', '4x 月度额度 · 全多语种 + 自定义人格')">立即选购 Plus</button>
         </div>
 
         <div class="card">
-          <span class="badge b-amber">Pro · 复刻与重度</span>
+          <span class="badge b-amber">Pro · 声音复刻专属</span>
           <h3 style="margin:6px 0 4px;">Pro 旗舰版</h3>
           <div class="price">${pPro} <span style="font-size:13px; color:var(--muted); font-weight:500;">${u}</span></div>
-          <div class="quota"><b>10x 月度对话额度</b><br/><span style="color:var(--muted);">重度陪伴无焦虑 · 支持叠加永久补充包</span></div>
+          <div class="quota"><b>10x 月度对话额度</b><br/><span style="color:var(--muted);">重度陪伴无焦虑 · 含专属声音复刻</span></div>
           <ul class="fl">
             <li>✓ 包含 Plus 全部多语种与 40+ 拟真音色</li>
             <li>✓ <b>1 个专属声音复刻槽位</b>（3–10 秒秒级复刻）</li>
             <li>✓ <b>3 个自定义人格</b> + 语音口令秒切</li>
             <li>✓ 人格导出与分享码</li>
           </ul>
-          <button class="btn btn-light btn-full" onclick="openCheckout('Pro 旗舰版', '${pPro}${u}', '10x 月度额度 · 声音复刻 + 3 人格')">立即选购 Pro</button>
+          <button class="btn btn-light btn-full" onclick="openCheckout('Pro 旗舰版', '${pPro}${u}', 'pro', '10x 月度额度 · 声音复刻 + 3 人格')">立即选购 Pro</button>
         </div>
       </div>
 
       <div class="grid-3">
         <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
           <div><b>轻享补充包（+2.5x 基础月额）</b><div style="font-size:12px; color:var(--muted);">永不过期 · 优先消耗月度额度</div></div>
-          <button class="btn btn-light" onclick="openCheckout('轻享补充包', '$4.99', '一次性 · 永不过期')">$4.99</button>
+          <button class="btn btn-light" onclick="openCheckout('轻享补充包', '$4.99', 'pack', '一次性 · 永不过期')">$4.99</button>
         </div>
         <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
           <div><b>畅聊补充包（+7.5x 基础月额）</b><div style="font-size:12px; color:var(--muted);">永不过期 · 性价比首选</div></div>
-          <button class="btn btn-light" onclick="openCheckout('畅聊补充包', '$12.99', '一次性 · 永不过期')">$12.99</button>
+          <button class="btn btn-light" onclick="openCheckout('畅聊补充包', '$12.99', 'pack', '一次性 · 永不过期')">$12.99</button>
         </div>
         <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
           <div><b>超值补充包（+25x 基础月额）</b><div style="font-size:12px; color:var(--muted);">永不过期 · 重度对话最划算</div></div>
-          <button class="btn btn-light" onclick="openCheckout('超值补充包', '$34.99', '一次性 · 永不过期')">$34.99</button>
+          <button class="btn btn-light" onclick="openCheckout('超值补充包', '$34.99', 'pack', '一次性 · 永不过期')">$34.99</button>
         </div>
-      </div>
-      <div style="text-align:center; margin-top:12px; font-size:12px; color:var(--muted);">
-        透明说明：仅在机器人实际进行语音识别与回复时消耗额度，开机待机、本地动作与蓝牙直控均 0 消耗；Studio 拟真情感音色消耗速度为 Standard 标准音色的 3 倍。
       </div>
     `;
   }
 
-  /* ==================== 2. MOBILE APP (AccountProfile.tsx) ==================== */
-  function renderApp() {
-    const pm = pctMonth();
-    const pp = pctPack();
-    const curP = activePersona();
+  /* ==================== AUTH UI (Shared for App & Desktop when logged out) ==================== */
+  function renderAuthCard(isPhone) {
+    const title = auth.view === 'login' ? '登录 WatcheRobot 国际区账号' : auth.view === 'register' ? '注册新账号（发邮件验证码）' : '找回 / 重置密码（发重置邮件）';
     return `
-      <div style="text-align:center; margin-bottom:14px; font-size:12.5px; color:var(--muted);">
-        1:1 复刻 <code>AccountProfile.tsx</code>：不新建页面，主卡片直接展示<b>月度剩余百分比（待机 0 消耗）</b>，点击可进「额度明细」或「人格与音色设置弹窗」：
-      </div>
+      <div style="padding:${isPhone?'16px':'24px'}; background:#fff; border-radius:16px; border:1px solid var(--line); max-width:${isPhone?'100%':'440px'}; margin:${isPhone?'0':'20px auto'};">
+        <div style="font-weight:800; font-size:17px; margin-bottom:4px;">${title}</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Supabase 美西区（us-west-2）· App 与桌面端同邮箱共用账号</div>
+        <label style="font-size:12.5px; font-weight:600;">邮箱地址</label>
+        <input class="inp" id="auth-email" value="${auth.email || 'alex@example.com'}" placeholder="name@example.com" />
+        ${auth.view === 'login' ? `
+          <label style="font-size:12.5px; font-weight:600;">密码</label>
+          <input class="inp" type="password" id="auth-pwd" value="Watcher2026" />
+          <button class="btn btn-dark btn-full" onclick="doLogin()">登录</button>
+          <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:12.5px;">
+            <a href="javascript:void(0)" style="color:var(--blue);" onclick="auth.view='register'; render();">注册新账号</a>
+            <a href="javascript:void(0)" style="color:var(--blue);" onclick="auth.view='reset'; render();">忘记密码？</a>
+          </div>
+        ` : `
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input class="inp" id="auth-otp" placeholder="6 位邮件验证码" style="margin:4px 0 10px;" />
+            <button class="btn btn-light" style="white-space:nowrap; margin-bottom:6px;" onclick="sendAuthOtp()">发验证码邮件</button>
+          </div>
+          <label style="font-size:12.5px; font-weight:600;">${auth.view==='register'?'设置新密码':'新密码'}（8位以上含字母和数字）</label>
+          <input class="inp" type="password" id="auth-newpwd" value="Watcher2026" />
+          <button class="btn btn-dark btn-full" onclick="verifyAuthOtp()">${auth.view==='register'?'验证并注册登录':'验证并重置密码'}</button>
+          <div style="text-align:center; margin-top:10px; font-size:12.5px;">
+            <a href="javascript:void(0)" style="color:var(--blue);" onclick="auth.view='login'; render();">← 返回邮箱登录</a>
+          </div>
+        `}
+      </div>`;
+  }
+
+  function doLogin() {
+    const em = (document.getElementById('auth-email').value || '').trim();
+    if (!em) return toast('请输入邮箱');
+    auth.email = em; auth.loggedIn = true; auth.view = 'login';
+    render(); toast('✅ 已登录美西区账号：' + em);
+  }
+  function sendAuthOtp() {
+    const em = (document.getElementById('auth-email').value || 'alex@example.com').trim();
+    const otp = String(Math.floor(100000 + Math.random()*900000));
+    auth.pendingOtp = otp;
+    const isReg = auth.view === 'register';
+    pushEmail(em, isReg ? `WatcheRobot — 注册验证码 ${otp}` : `WatcheRobot — 密码重置验证码 ${otp}`,
+      `你好，你的 6 位安全验证码为：${otp}（15 分钟内有效）。请填回 App 或桌面端完成${isReg?'注册':'密码重置'}。`);
+    toast(`📬 验证码邮件已发至模拟邮箱（验证码：${otp}，可点右上角邮箱查看）`);
+  }
+  function verifyAuthOtp() {
+    const em = (document.getElementById('auth-email').value || 'alex@example.com').trim();
+    const val = (document.getElementById('auth-otp').value || '').trim();
+    if (!auth.pendingOtp) return toast('请先点击「发验证码邮件」');
+    if (val !== auth.pendingOtp) return toast('验证码不匹配（请看右上角模拟邮箱里的 6 位码）');
+    auth.email = em; auth.loggedIn = true; auth.pendingOtp = null; auth.view = 'login';
+    render(); toast('✅ 验证成功！已自动登录账号 ' + em);
+  }
+  function doLogout() {
+    auth.loggedIn = false; auth.view = 'login';
+    render(); toast('已退出当前设备登录（可体验重新登录 / 注册 / 找回密码）');
+  }
+
+  /* ==================== 2. MOBILE APP ==================== */
+  function renderApp() {
+    if (!auth.loggedIn) {
+      return `<div class="phone"><div class="phone-in"><div class="p-nav"><span>←</span><span>登录与注册</span><span style="width:16px;"></span></div><div class="p-body">${renderAuthCard(true)}</div></div></div>`;
+    }
+    const pm = pctMonth(), pp = pctPack(), curP = activePersona();
+    return `
       <div class="phone"><div class="phone-in">
         <div class="p-nav"><span>← 首页</span><span>个人中心</span><span style="width:36px;"></span></div>
         <div class="p-body">
           <div class="acc-card">
             <div class="acc-head">
-              <div class="avatar">A</div>
+              <div class="avatar">${auth.email[0].toUpperCase()}</div>
               <div style="min-width:0;">
-                <div style="font-weight:700; font-size:14.5px; overflow:hidden; text-overflow:ellipsis;">alex@example.com</div>
-                <div style="font-size:11px; color:var(--muted);">WatcheRobot 国际区</div>
+                <div style="font-weight:700; font-size:14px; overflow:hidden; text-overflow:ellipsis;">${auth.email}</div>
+                <div style="font-size:11px; color:var(--muted);">WatcheRobot 美西区账号</div>
               </div>
             </div>
-            <button class="quick-logout" onclick="toast('原有按钮：profile-home-logout')">退出</button>
+            <button class="quick-logout" onclick="doLogout()">退出</button>
           </div>
 
           <div class="entry-card" onclick="toast('原有入口：DeviceSettingsView')">
             <div class="icon-box">🤖</div>
-            <div class="entry-col">
-              <div class="entry-title">设备设置</div>
-              <div class="entry-sub">设备码：WR-80B5-4EEF-B078 · 在线</div>
-            </div>
+            <div class="entry-col"><div class="entry-title">设备设置</div><div class="entry-sub">WR-80B5-4EEF-B078 · 在线</div></div>
             <span class="badge b-green">已绑定</span><span style="color:var(--muted);">›</span>
           </div>
 
-          <!-- NEW Embedded Card 1: Percentage Usage & Plan -->
           <div class="entry-card new-entry" onclick="openPlanSheet()">
             <div style="display:flex; align-items:center; gap:12px;">
               <div class="icon-box" style="background:#151515; color:#fff;">⚡</div>
               <div class="entry-col">
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="entry-title">语音服务与额度</span>
-                  <span class="badge ${st.badge}">${st.name}</span>
-                </div>
-                <div class="entry-sub">月度剩余 <b style="color:${pm<=10?'var(--red)':'var(--ink)'}; font-size:13px;">${pm}%</b>${st.packLeft>0 ? ` · +永久补充包 ${pp}%` : ''}</div>
+                <div style="display:flex; align-items:center; gap:6px;"><span class="entry-title">语音服务与额度</span><span class="badge ${st.badge}">${st.name}</span></div>
+                <div class="entry-sub">月度剩余 <b style="color:${pm<=15?'var(--red)':'var(--ink)'}; font-size:13px;">${pm}%</b>${st.packLeft>0 ? ` · +永久补充包 ${pp}%` : ''}</div>
               </div>
               <span style="color:var(--muted);">›</span>
             </div>
@@ -330,15 +398,10 @@
             </div>
           </div>
 
-          <!-- NEW Embedded Card 2: Persona & Voice (linked to Account & Templates) -->
           <div class="entry-card" onclick="openPersonaManager()">
             <div class="icon-box">🎭</div>
-            <div class="entry-col">
-              <div class="entry-title">小智人格与音色</div>
-              <div class="entry-sub">当前：<b>${curP.name}</b> · 称呼「${curP.callUser}」</div>
-            </div>
-            <span class="badge b-blue">${st.maxCustom>0 ? `可自建 ${st.maxCustom} 个` : '3 预设'}</span>
-            <span style="color:var(--muted);">›</span>
+            <div class="entry-col"><div class="entry-title">小智人格与音色</div><div class="entry-sub">当前：<b>${curP.name}</b> · 称呼「${curP.callUser}」</div></div>
+            <span class="badge b-blue">${st.maxCustom>0 ? `可自建 ${st.maxCustom} 个` : '3 预设'}</span><span style="color:var(--muted);">›</span>
           </div>
 
           <div class="entry-card" onclick="toast('原有入口：FaqGuideView')">
@@ -350,34 +413,28 @@
           <div class="sec-title">偏好与安全</div>
           <div class="grp-card">
             <div class="grp-row" onclick="toast('原有入口：SystemSettingsView')"><span>⚙️ 系统设置</span><span style="color:var(--muted);">›</span></div>
-            <div class="grp-row" onclick="toast('原有入口：AccountSecurityView')"><span>🛡️ 账号安全</span><span style="color:var(--muted);">›</span></div>
+            <div class="grp-row" onclick="auth.loggedIn=false; auth.view='reset'; render();"><span>🛡️ 账号安全（测试重置密码发邮件）</span><span style="color:var(--muted);">›</span></div>
           </div>
         </div>
       </div></div>
-      <div style="margin-top:16px; text-align:center; font-size:12px; color:var(--muted);">
-        预览不同会员状态下的界面效果：
-        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px; margin:0 3px;" onclick="setTier('free')">Basic</button>
-        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px; margin:0 3px;" onclick="setTier('plus')">Plus</button>
-        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px; margin:0 3px;" onclick="setTier('pro')">Pro</button>
-        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px; margin:0 3px;" onclick="setTier('low')">月度仅剩 6%</button>
-      </div>
-    `;
+      <div style="margin-top:14px; text-align:center; font-size:12px; color:var(--muted);">
+        演示快捷操作：
+        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px;" onclick="simTalk(1)">🗣️ 模拟对话 10 分钟(1x)</button>
+        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px;" onclick="simTalk(3)">🎙️ 模拟拟真对话 10 分钟(3x)</button>
+        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px;" onclick="setTier('pro')">切 Pro 预览</button>
+      </div>`;
   }
 
-  /* ==================== 3. DESKTOP APP (SettingsAccount.tsx) ==================== */
+  /* ==================== 3. DESKTOP ==================== */
   function renderDesk() {
-    const pm = pctMonth();
-    const pp = pctPack();
-    const curP = activePersona();
+    if (!auth.loggedIn) return renderAuthCard(false);
+    const pm = pctMonth(), pp = pctPack(), curP = activePersona();
     return `
-      <div style="text-align:center; margin-bottom:14px; font-size:12.5px; color:var(--muted);">
-        1:1 复刻桌面端 <code>SettingsAccount.tsx</code>：不新增侧栏页，在 <code>&lt;AccountRobots /&gt;</code> 下直接嵌入「月度百分比额度」与「当前激活人格/切换入口」：
-      </div>
       <div class="desk-wrap">
         <div class="desk-id">
-          <div class="avatar" style="width:32px; height:32px; font-size:14px;">A</div>
-          <span>alex@example.com</span>
-          <span class="badge b-green" style="margin-left:auto;">Supabase 国际区已登录</span>
+          <div class="avatar" style="width:32px; height:32px; font-size:14px;">${auth.email[0].toUpperCase()}</div>
+          <span>${auth.email}</span>
+          <span class="badge b-green" style="margin-left:auto;">美西区 Supabase 已登录</span>
         </div>
 
         <div style="margin-bottom:14px;">
@@ -391,22 +448,17 @@
           </div>
         </div>
 
-        <!-- Embedded Percentage Quota + Active Persona -->
         <div class="desk-sub-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <b>语音服务与月度额度</b>
-              <span class="badge ${st.badge}">${st.name}</span>
-            </div>
+            <div style="display:flex; align-items:center; gap:8px;"><b>语音服务与月度额度</b><span class="badge ${st.badge}">${st.name}</span></div>
             <span style="font-size:12px; color:var(--muted);">${st.renew} · 待机 0 消耗</span>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:baseline;">
-            <div>月度额度剩余：<b style="font-size:26px; color:${pm<=10?'var(--red)':'var(--ink)'};">${pm}%</b></div>
+            <div>月度额度剩余：<b style="font-size:26px; color:${pm<=15?'var(--red)':'var(--ink)'};">${pm}%</b></div>
             <div style="font-size:12px; color:var(--muted);">${st.packLeft>0 ? `永久补充包可用：<b>${pp}%</b>（优先扣月度）` : '暂无永久补充包'}</div>
           </div>
           <div class="bar-bg"><div class="bar-fg ${barClass(pm)}" style="width:${pm}%"></div></div>
           <div class="kv"><span>当前激活人格</span><span><b>${curP.name}</b>（称呼：${curP.callUser} · ${curP.voice}）</span></div>
-          <div class="kv"><span>可用权限</span><span>${st.lang} · 自定义人格上限 ${st.maxCustom} 个 · 复刻槽 ${st.cloneSlots} 个</span></div>
           <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
             <button class="btn btn-dark" onclick="openPersonaManager()">🎭 管理 / 编辑小智人格</button>
             <button class="btn btn-light" onclick="switchMode('web')">前往官网升级 / 买补充包 ↗</button>
@@ -416,107 +468,59 @@
         </div>
 
         <div style="display:flex; gap:10px;">
-          <button class="btn btn-light" onclick="toast('原有按钮：退出登录')">退出登录</button>
+          <button class="btn btn-light" onclick="doLogout()">退出登录（测登录/重置流程）</button>
           <button class="btn btn-light" style="color:var(--red); border-color:#fecaca;" onclick="toast('原有按钮：DeleteAccountAction')">注销账号</button>
         </div>
-      </div>
-      <div style="margin-top:16px; text-align:center; font-size:12px; color:var(--muted);">
-        预览不同会员状态下的界面效果：
-        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px; margin:0 3px;" onclick="setTier('free')">Basic</button>
-        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px; margin:0 3px;" onclick="setTier('plus')">Plus</button>
-        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px; margin:0 3px;" onclick="setTier('pro')">Pro</button>
-        <button class="btn btn-light" style="padding:3px 9px; font-size:11.5px; margin:0 3px;" onclick="setTier('low')">月度仅剩 6%</button>
-      </div>
-    `;
+      </div>`;
   }
 
   /* ==================== 4. XIAOZHI MANAGER-WEB ==================== */
   function renderOps() {
-    const pm = pctMonth();
-    const curP = activePersona();
+    const pm = pctMonth(), curP = activePersona();
     const navBtn = (id, label) => `<button onclick="setXzTab('${id}')" style="border:none; padding:7px 14px; border-radius:8px; font-size:12.5px; font-weight:600; background:${xzTab===id?'#2858d1':'transparent'}; color:${xzTab===id?'#fff':'#334155'};">${label}</button>`;
-
     let body = '';
+
     if (xzTab === 'agents') {
       body = `
         <div class="card" style="margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-            <div>
-              <b>① 官方智能体模板库（原有 AgentTemplateManagement.vue · 下发给 C 端选用）</b>
-              <div style="font-size:12px; color:var(--muted);">公司在这里维护官方预设人格与平台安全底线 Prompt；Basic 用户只能选 Basic 级模板且仅可改名字称呼，Plus/Pro 可基于模板自建自定义人格。</div>
-            </div>
+            <div><b>官方智能体模板库（AgentTemplateManagement · 同步下发 C 端）</b></div>
             <button class="btn btn-blue" onclick="openAddTemplate()">+ 新建官方模板</button>
           </div>
           <table class="ops-table">
-            <thead><tr><th>模板名称</th><th>开放档位</th><th>默认音色</th><th>性格设定摘要</th><th>默认挂载工具</th><th>管理</th></tr></thead>
+            <thead><tr><th>模板名称</th><th>开放档位</th><th>默认音色</th><th>性格设定摘要</th><th>默认工具</th></tr></thead>
             <tbody>
-              ${TEMPLATES.map((t,i) => `
-                <tr>
-                  <td><b>${t.name}</b><br/><span style="font-size:11px;color:var(--muted);">${t.lang}</span></td>
-                  <td><span class="badge ${t.tier==='Plus'?'b-blue':'b-gray'}">${t.tier} 起</span></td>
-                  <td>${t.voice}</td>
-                  <td>${t.style}</td>
-                  <td>${t.tools.map(x=>`<span class="badge b-gray" style="margin-right:4px;">${x}</span>`).join('')}</td>
-                  <td><button class="btn btn-light" style="padding:2px 8px; font-size:11.5px;" onclick="editTemplate(${i})">编辑模板</button></td>
-                </tr>
-              `).join('')}
+              ${TEMPLATES.map(t => `<tr><td><b>${t.name}</b> <span class="badge b-gray">${t.lang}</span></td><td><span class="badge ${t.tier==='Plus'?'b-blue':'b-gray'}">${t.tier} 起</span></td><td>${t.voice}</td><td>${t.style}</td><td>${t.tools.join(' · ')}</td></tr>`).join('')}
             </tbody>
           </table>
         </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div style="font-weight:700; margin-bottom:8px;">② 工具与 MCP 插件权限（原有 ToolManagement.vue）</div>
-            ${XZ_TOOLS.map((t,i) => `
-              <div class="kv">
-                <div><b>${t.name}</b> <span class="badge b-gray">${t.scope}</span></div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="badge ${t.tier.includes('Pro')?'b-amber':t.tier.includes('Plus')?'b-blue':'b-gray'}">${t.tier}</span>
-                  <button class="btn btn-light" style="padding:2px 8px; font-size:11.5px;" onclick="toggleTool(${i})">${t.enabled?'启用':'停用'}</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-          <div class="card" style="background:#f8fafc;">
-            <div style="font-weight:700; margin-bottom:8px;">③ 模板与用户自定义人格的拼装优先级（系统提示词）</div>
-            <div class="kv"><span>1. 平台安全底线规则（最高优先级）</span><span class="badge b-red">全局锁定不可改</span></div>
-            <div class="kv"><span>2. 选中模板或用户表单字段</span><span class="badge b-blue">按字段限长拼装</span></div>
-            <div class="kv"><span>3. 设备短期/长期对话记忆</span><span class="badge b-green">自动注入</span></div>
-            <div style="font-size:12px; color:var(--muted); margin-top:8px;">当前演示用户 <code>alex@example.com</code> 正在生效：<b>${curP.name}</b>（称呼「${curP.callUser}」，口头禅「${curP.catchphrase}」）—— 去 App 端改完立刻同步到这里！</div>
-          </div>
+        <div class="card">
+          <div style="font-weight:700; margin-bottom:8px;">工具与 MCP 插件权限（ToolManagement）</div>
+          ${XZ_TOOLS.map((t,i) => `<div class="kv"><div><b>${t.name}</b> <span class="badge b-gray">${t.scope}</span></div><div style="display:flex; gap:6px; align-items:center;"><span class="badge ${t.tier.includes('Pro')?'b-amber':t.tier.includes('Plus')?'b-blue':'b-gray'}">${t.tier}</span><button class="btn btn-light" style="padding:2px 8px; font-size:11.5px;" onclick="toggleTool(${i})">${t.enabled?'启用':'停用'}</button></div></div>`).join('')}
         </div>`;
     } else if (xzTab === 'devices') {
       body = `
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
             <div>
-              <b>设备管理（原有 DeviceManagement.vue · 已单向联动海外 Supabase 账号）</b>
-              <div style="font-size:12px; color:var(--muted);">后台同时显示<b>百分比（与 C 端一致）+ 内部精确点数（守住毛利）</b>，并可查看该账号当前激活的人格配置。</div>
+              <b>设备管理（DeviceManagement · 单向代理联动美西 Supabase 账号）</b>
+              <div style="font-size:12px; color:var(--muted);">后台同时看百分比 + 精确内部点数；点击「模拟月初重置」或「补充额度」会真实触发邮件发往右上角模拟邮箱！</div>
             </div>
-            <span class="badge b-green">● SupabaseDeviceAccountGateway 正常</span>
+            <span class="badge b-green">● AWS 美西 us-west-2 合规闭环</span>
           </div>
           <table class="ops-table">
-            <thead>
-              <tr><th>设备 MAC / 设备码</th><th>联动 Supabase 账号</th><th>套餐与当前人格</th><th>剩余额度（百分比 / 内部点数）</th><th>管理操作</th></tr>
-            </thead>
+            <thead><tr><th>设备 MAC / 设备码</th><th>联动 Supabase 账号</th><th>套餐与当前人格</th><th>剩余额度（百分比 / 内部点）</th><th>管理与联调操作</th></tr></thead>
             <tbody>
               <tr>
                 <td><code>80:b5:4e:ef:b0:78</code><br/><span style="font-size:11px;color:var(--muted);">WR-80B5-4EEF-B078</span></td>
-                <td><b>alex@example.com</b><br/><span class="badge b-green">AI Chat 凭证有效</span></td>
+                <td><b>${auth.email}</b><br/><span class="badge b-green">AI Chat 凭证有效</span></td>
                 <td><span class="badge ${st.badge}">${st.name}</span><br/><span style="font-size:11.5px;color:var(--muted);">人格：<b>${curP.name}</b></span></td>
-                <td><b>月度 ${pm}%</b>（内部 ${st.mLeft}/${st.mTot} 点）<br/><span style="font-size:11.5px;color:var(--muted);">补充包：${st.packLeft} 点</span></td>
+                <td><b>月度 ${pm}%</b>（${st.mLeft}/${st.mTot} 点）<br/><span style="font-size:11.5px;color:var(--muted);">永久包：${st.packLeft} 点</span></td>
                 <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="opsGiftPoints()">补充额度 (+500点)</button>
-                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="opsResetPersona()">重置默认人格</button>
-                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px; color:var(--red);" onclick="toast('已解绑设备并断开旧 WebSocket 连接')">解绑踢下线</button>
+                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="opsMonthlyReset()">🔄 月初重置并发邮件</button>
+                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="opsGiftPoints()">+ 补充 500 点</button>
+                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="opsResetPersona()">恢复默认人格</button>
                 </td>
-              </tr>
-              <tr>
-                <td><code>3a:19:7c:02:d4:11</code><br/><span style="font-size:11px;color:var(--muted);">WR-3A19-7C02-D411</span></td>
-                <td>sarah@gmail.com<br/><span class="badge b-gray">离线</span></td>
-                <td><span class="badge b-amber">Pro 旗舰版</span><br/><span style="font-size:11.5px;color:var(--muted);">人格：自定义 #2</span></td>
-                <td><b>月度 95%</b>（内部 1910/2000 点）<br/><span style="font-size:11.5px;color:var(--muted);">补充包：500 点</span></td>
-                <td><button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="openLedgerModal()">查看消费流水</button></td>
               </tr>
             </tbody>
           </table>
@@ -525,40 +529,27 @@
       body = `
         <div class="grid-3" style="margin-bottom:14px;">
           <div class="card" style="padding:14px;">
-            <div style="font-size:12px; color:var(--muted);">阿里云企业共享 Key 池（Standard 1x）</div>
+            <div style="font-size:12px; color:var(--muted);">VILab → 阿里云共享 Key 池（1x）</div>
             <div style="font-size:20px; font-weight:800; margin:4px 0; color:var(--green);">$1,240.50 <span style="font-size:12px; font-weight:500; color:var(--muted);">BSS 真实余额</span></div>
-            <div style="font-size:11.5px; color:var(--muted);">全平台共享主 Key · 余额低于 $200 飞书告警</div>
+            <div style="font-size:11.5px; color:var(--muted);">全模型统一收口 VILab · 小智零厂商密钥</div>
           </div>
           <div class="card" style="padding:14px;">
-            <div style="font-size:12px; color:var(--muted);">Cartesia 企业共享 Key 池（Studio 3x）</div>
+            <div style="font-size:12px; color:var(--muted);">VILab → Cartesia 共享 Key 池（3x）</div>
             <div style="font-size:20px; font-weight:800; margin:4px 0;">预算已用 32% <span style="font-size:12px; font-weight:500; color:var(--muted);">($192 / $600)</span></div>
-            <div style="font-size:11.5px; color:var(--muted);">VILab 本地累计字符估算 · 402/429 自动降级阿里云</div>
+            <div style="font-size:11.5px; color:var(--muted);">402/429 自动切备用 Key 或降级标准通道</div>
           </div>
           <div class="card" style="padding:14px;">
-            <div style="font-size:12px; color:var(--muted);">声音复刻槽位池（仅 Pro 专属，不单卖）</div>
+            <div style="font-size:12px; color:var(--muted);">声音复刻槽位池（Pro 专属 · 不单卖）</div>
             <div style="font-size:20px; font-weight:800; margin:4px 0; color:var(--blue);">14 / 100 <span style="font-size:12px; font-weight:500; color:var(--muted);">活跃槽位</span></div>
-            <div style="font-size:11.5px; color:var(--muted);">Pro 过期超 14 天自动调 DELETE 回收上游槽位</div>
+            <div style="font-size:11.5px; color:var(--muted);">Pro 过期超 14 天自动调 DELETE 回收槽位</div>
           </div>
         </div>
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-            <div>
-              <b>模型与音色分级（原有 ModelConfig + VoiceResourceManagement + VoiceClone）</b>
-              <div style="font-size:12px; color:var(--muted);">新增 <code>tier_level</code> 与 <code>rate_multiplier</code> 字段；对外隐藏底层厂商名，后台随时切换路由，无需发版。</div>
-            </div>
-            <span class="badge b-blue">Cartesia 复刻槽位池：已用 14 / 100</span>
-          </div>
+          <div style="font-weight:700; margin-bottom:8px;">模型与音色分级（全模型 100% 统一走 VILab-server 逻辑路由）</div>
           <table class="ops-table">
-            <thead><tr><th>对外展示名（C端可见）</th><th>内部路由通道（仅研发/管理员可见）</th><th>开放档位（点击切换）</th><th>消耗倍率</th></tr></thead>
+            <thead><tr><th>对外展示名（C端可见）</th><th>内部路由通道（统一收口 VILab）</th><th>开放档位（点此调档）</th><th>扣点倍率</th></tr></thead>
             <tbody>
-              ${XZ_VOICES.map((v,i) => `
-                <tr>
-                  <td><b>${v.label}</b></td>
-                  <td><code>${v.internal}</code></td>
-                  <td><button class="btn btn-light" style="padding:2px 10px; font-size:12px;" onclick="cycleVoiceTier(${i})">${v.tier} 起 ↻</button></td>
-                  <td><span class="badge ${v.rate==='3x'?'b-amber':'b-gray'}">${v.rate}（${v.rate==='3x'?'Studio':'Standard'}）</span></td>
-                </tr>
-              `).join('')}
+              ${XZ_VOICES.map((v,i) => `<tr><td><b>${v.label}</b></td><td><code>${v.internal}</code></td><td><button class="btn btn-light" style="padding:2px 10px; font-size:12px;" onclick="cycleVoiceTier(${i})">${v.tier} 起 ↻</button></td><td><span class="badge ${v.rate==='3x'?'b-amber':'b-gray'}">${v.rate}</span></td></tr>`).join('')}
             </tbody>
           </table>
         </div>`;
@@ -566,23 +557,19 @@
       body = `
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-            <div>
-              <b>海外账户与激活码追踪（挂在「参数字典」下拉菜单下，代理查 Supabase）</b>
-              <div style="font-size:12px; color:var(--muted);">核查 Shopify 订单自动到账状态、16 位激活码核销人，支持生成渠道/补偿码与作废。</div>
-            </div>
-            <button class="btn btn-blue" onclick="opsGenCode()">+ 生成渠道 / 补偿激活码</button>
+            <div><b>海外账户与激活码配置（参数字典新增菜单 · 代理读写美西 Supabase）</b></div>
+            <button class="btn btn-blue" onclick="openGenCodeModal()">+ 配置并生成激活码</button>
           </div>
           <table class="ops-table">
-            <thead><tr><th>16 位激活码</th><th>商品 / Shopify 订单</th><th>核销状态</th><th>管理操作</th></tr></thead>
+            <thead><tr><th>16 位激活码</th><th>商品 / 订单</th><th>状态</th><th>操作</th></tr></thead>
             <tbody>
               ${CODES.map((c, idx) => `
                 <tr>
                   <td><code>${c.code}</code></td>
                   <td>${c.sku}（${c.order}）</td>
                   <td><span class="badge ${c.status==='claimed'?'b-green':c.status==='revoked'?'b-red':'b-amber'}">${c.status==='claimed'?'已核销 · '+c.by:c.status==='revoked'?'已作废':'待核销'}</span></td>
-                  <td>${c.status==='unclaimed' ? `<button class="btn btn-light" style="padding:3px 8px; font-size:11.5px; margin-right:6px;" onclick="toast('已通过 hello@orulink.ai 重发激活邮件')">重发邮件</button><button class="btn btn-light" style="padding:3px 8px; font-size:11.5px; color:var(--red);" onclick="opsRevoke(${idx})">作废</button>` : '—'}</td>
-                </tr>
-              `).join('')}
+                  <td>${c.status==='unclaimed' ? `<button class="btn btn-light" style="padding:3px 8px; font-size:11.5px; margin-right:6px;" onclick="resendCodeMail(${idx})">发邮件给用户</button><button class="btn btn-light" style="padding:3px 8px; font-size:11.5px; color:var(--red);" onclick="opsRevoke(${idx})">作废</button>` : '—'}</td>
+                </tr>`).join('')}
             </tbody>
           </table>
         </div>`;
@@ -590,154 +577,188 @@
 
     return `
       <div style="border:1px solid #cbd5e1; border-radius:16px; overflow:hidden; background:#f4f7fb; box-shadow:0 12px 32px rgba(0,0,0,0.06);">
-        <div style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:10px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div style="background:#fff; border-bottom:1px solid #e2e8f0; padding:10px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <strong style="color:#2858d1; font-size:15px;">小智智控台 · manager-web</strong>
-            <div style="display:flex; gap:4px; flex-wrap:wrap;">
-              ${navBtn('agents', '🤖 智能体模板与工具')}
-              ${navBtn('devices', '📱 设备管理（账号联动）')}
-              ${navBtn('models', '🎙️ 模型与音色分级')}
-              ${navBtn('accounts', '🎟️ 海外账户与激活码')}
-            </div>
+            ${navBtn('devices', '📱 设备与账号联动')}
+            ${navBtn('agents', '🤖 智能体模板与工具')}
+            ${navBtn('models', '🎙️ 模型与 VILab 水位')}
+            ${navBtn('accounts', '🎟️ 激活码与订单')}
           </div>
-          <span class="badge b-blue">内部管理员：admin（与 Supabase 单向联动）</span>
+          <span class="badge b-blue">美西生产：orulink_us (us-west-2)</span>
         </div>
         <div style="padding:18px;">${body}</div>
-      </div>
-    `;
-  }
-
-  /* ==================== INTERACTIVE MODALS ==================== */
-  function openPersonaManager() {
-    const canCustom = st.maxCustom > 0;
-    const slotsHtml = userPersonas.map((p, idx) => {
-      const locked = p.type === 'custom' && !canCustom;
-      return `
-        <div class="slot-card ${p.active?'active':''}" style="${locked?'opacity:0.6;':''}">
-          <div>
-            <div style="font-weight:700;">${p.name} <span class="badge ${p.type==='custom'?'b-blue':'b-gray'}">${p.type==='custom'?'自定义槽位':'官方预设'}</span> ${p.active?'<span class="badge b-green">生效中</span>':''}</div>
-            <div style="font-size:12px; color:var(--muted);">称呼：${p.callUser} · 音色：${p.voice} · ${p.style}</div>
-          </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            ${locked
-              ? `<button class="btn btn-light" style="padding:4px 9px; font-size:12px;" onclick="closeModal(); switchMode('web');">🔒 Plus 解锁</button>`
-              : `<button class="btn btn-light" style="padding:4px 9px; font-size:12px;" onclick="openEditPersona(${idx})">编辑</button>
-                 ${!p.active ? `<button class="btn btn-dark" style="padding:4px 9px; font-size:12px;" onclick="activatePersona(${idx})">启用</button>` : ''}`
-            }
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    document.getElementById('modal-content').innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">🎭 小智人格与音色管理（所属账号：alex@example.com）</h3>
-        <button class="btn btn-light" style="padding:2px 8px;" onclick="closeModal()">×</button>
-      </div>
-      <p style="margin:0 0 10px; font-size:12.5px; color:var(--muted);">
-        官方预设源自小智智控台模板库；自定义人格通过结构化表单编辑，保存后经 <code>manager-api</code> 校验权限，<b>3 秒热更新到机器人</b>。
-      </p>
-      ${slotsHtml}
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-        <span style="font-size:12px; color:var(--muted);">当前自定义槽位：${customCount()} / ${st.maxCustom}</span>
-        ${customCount() < st.maxCustom
-          ? `<button class="btn btn-dark" onclick="openEditPersona(-1)">+ 新建自定义人格</button>`
-          : `<button class="btn btn-light" onclick="closeModal(); switchMode('web');">${st.tier==='pro'?'已达 3 个槽位上限':'升级 Plus / Pro 解锁更多槽位 ↗'}</button>`
-        }
-      </div>
-    `;
-    document.getElementById('modal').classList.add('open');
-  }
-
-  function openEditPersona(idx) {
-    const isNew = idx === -1;
-    const p = isNew ? { type:'custom', name:'', callUser:'Alex', voice:'Skylar（Studio 3x）', style:'', catchphrase:'' } : userPersonas[idx];
-    const basicPresetOnly = (st.tier === 'free' && p.type === 'preset');
-    document.getElementById('modal-content').innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">${isNew ? '新建自定义人格（结构化表单）' : '编辑人格：' + p.name}</h3>
-        <button class="btn btn-light" style="padding:2px 8px;" onclick="openPersonaManager()">← 返回</button>
-      </div>
-      <label style="font-size:12.5px; font-weight:600;">机器人名字（全档位可改）</label>
-      <input class="inp" id="ep-name" value="${p.name}" placeholder="例如：小可 / Jarvis" />
-      <label style="font-size:12.5px; font-weight:600;">对你的称呼（全档位可改）</label>
-      <input class="inp" id="ep-call" value="${p.callUser}" placeholder="例如：Alex / 老板" />
-      <label style="font-size:12.5px; font-weight:600;">绑定音色 ${basicPresetOnly?'（基础版仅 Standard 英文）':''}</label>
-      <select class="inp" id="ep-voice">
-        <option ${p.voice.includes('Jennifer')?'selected':''}>Jennifer（Standard 1x · 英文）</option>
-        <option ${p.voice.includes('Ryan')?'selected':''}>Ryan（Standard 1x · 英文）</option>
-        ${!basicPresetOnly ? `<option ${p.voice.includes('Cherry')?'selected':''}>Cherry（Standard 1x · 多语种）</option>
-        <option ${p.voice.includes('Skylar')?'selected':''}>Skylar（Studio 3x · 拟真情感）</option>` : ''}
-        ${st.cloneSlots>0 ? `<option ${p.voice.includes('复刻')?'selected':''}>我的本人复刻音色（Pro 专属）</option>` : ''}
-      </select>
-      <label style="font-size:12.5px; font-weight:600;">性格与说话风格 ${basicPresetOnly?'（Plus 起可编辑）':''}</label>
-      <input class="inp" id="ep-style" value="${p.style}" ${basicPresetOnly?'disabled':''} placeholder="例如：温柔、爱接梗、回复简短" />
-      <label style="font-size:12.5px; font-weight:600;">口头禅 ${basicPresetOnly?'（Plus 起可编辑）':''}</label>
-      <input class="inp" id="ep-catch" value="${p.catchphrase}" ${basicPresetOnly?'disabled':''} placeholder="例如：包在我身上！" />
-      <button class="btn btn-dark btn-full" onclick="savePersona(${idx})">保存并 3 秒热更新到机器人</button>
-    `;
-  }
-
-  function savePersona(idx) {
-    const name = document.getElementById('ep-name').value.trim() || '新伙伴';
-    const callUser = document.getElementById('ep-call').value.trim() || 'Alex';
-    const voice = document.getElementById('ep-voice').value;
-    const style = document.getElementById('ep-style').value.trim() || '自然友好';
-    const catchphrase = document.getElementById('ep-catch').value.trim() || '';
-    if (idx === -1) {
-      userPersonas.forEach(x => x.active = false);
-      userPersonas.push({ id:'up-' + Date.now(), type:'custom', baseTpl:null, name, callUser, voice, style, catchphrase, active:true });
-    } else {
-      Object.assign(userPersonas[idx], { name, callUser, voice, style, catchphrase });
-    }
-    closeModal(); render();
-    toast('✅ 已保存人格「' + name + '」，小智智控台与机器人已同步热生效！');
-  }
-
-  function activatePersona(idx) {
-    userPersonas.forEach((p,i) => p.active = (i === idx));
-    openPersonaManager(); render();
-    toast('已切换生效人格：' + userPersonas[idx].name + '（3 秒热更新）');
-  }
-
-  function openAddTemplate() {
-    document.getElementById('modal-content').innerHTML = `
-      <h3 style="margin:0 0 10px;">+ 新建官方智能体模板（下发 C 端）</h3>
-      <label style="font-size:12.5px; font-weight:600;">模板名称</label>
-      <input class="inp" id="nt-name" placeholder="例如：英语口语教练 Emma" />
-      <label style="font-size:12.5px; font-weight:600;">开放档位</label>
-      <select class="inp" id="nt-tier"><option>Basic</option><option selected>Plus</option><option>Pro</option></select>
-      <label style="font-size:12.5px; font-weight:600;">性格与提示词摘要</label>
-      <input class="inp" id="nt-style" placeholder="例如：耐心纠正发音，每轮用简短英文对话" />
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button class="btn btn-light" onclick="closeModal()">取消</button>
-        <button class="btn btn-blue" onclick="saveNewTemplate()">发布模板</button>
       </div>`;
-    document.getElementById('modal').classList.add('open');
   }
-  function saveNewTemplate() {
-    const name = document.getElementById('nt-name').value.trim() || '口语教练 Emma';
-    const tier = document.getElementById('nt-tier').value;
-    const style = document.getElementById('nt-style').value.trim() || '自然陪练';
-    TEMPLATES.push({ id:'tpl-'+Date.now(), name, tier, lang:tier==='Basic'?'英文':'全多语种', voice:'Skylar（Studio 3x）', style, tools:['天气与时间'], active:true });
-    closeModal(); render(); toast('已发布官方模板「' + name + '」至 C 端预设库');
+
+  /* ==================== ACTIONS & SIMULATED EMAIL ==================== */
+  function simTalk(mult) {
+    const cost = 10 * mult;
+    if (st.mLeft >= cost) st.mLeft -= cost;
+    else {
+      const rem = cost - st.mLeft; st.mLeft = 0;
+      st.packLeft = Math.max(0, st.packLeft - rem);
+    }
+    LEDGER.unshift({ t:'刚刚', d:`有效语音对话（10分钟 · ${mult===3?'Studio 拟真':'Standard 标准'}）`, pts:-cost });
+    if (pctMonth() <= 15 && st.packLeft === 0) {
+      pushEmail(auth.email, 'WatcheRobot 提醒：本月语音额度仅剩 ' + pctMonth() + '%',
+        `你好，你的账号 ${auth.email} 本月语音对话额度已剩 ${pctMonth()}%。开机待机不会扣费；如需继续高频畅聊，可在官网补充永不过期语音补充包。`);
+      toast('⚠️ 月度剩余 ' + pctMonth() + '%，已自动发送余额提醒邮件到模拟邮箱！');
+    } else {
+      toast(`已模拟 10 分钟有效语音，当前月度剩余 ${pctMonth()}%`);
+    }
+    render();
   }
-  function editTemplate(i) { toast('演示：已打开官方模板「' + TEMPLATES[i].name + '」角色配置编辑器'); }
-  function toggleTool(i) { XZ_TOOLS[i].enabled = !XZ_TOOLS[i].enabled; render(); toast('已更新工具配置，3 秒热同步'); }
-  function cycleVoiceTier(i) { const o=['Basic','Plus','Pro']; XZ_VOICES[i].tier=o[(o.indexOf(XZ_VOICES[i].tier)+1)%3]; render(); toast('已更新音色档位，零发版生效'); }
-  function opsResetPersona() { userPersonas.forEach(p=>p.active=(p.id==='up-1')); render(); toast('已为 alex@example.com 恢复默认官方模板，3 秒热生效'); }
+
+  function opsMonthlyReset() {
+    st.mLeft = st.mTot;
+    LEDGER.unshift({ t:'刚刚', d:'系统月初定时重置月度额度至 100%', pts:+st.mTot });
+    pushEmail(auth.email, '你的 WatcheRobot 月度语音额度已重置为 100% 🎉',
+      `你好，你的 ${st.name} 新周期月度额度已自动重置为 100%（永久补充包不受影响，继续保留）。祝你和 WatcheRobot 聊得开心！`);
+    render();
+    toast('✅ 已重置月度额度为 100%，并已发通知邮件到右上角模拟邮箱！');
+  }
 
   function opsGiftPoints() {
     st.packTot += 500; st.packLeft += 500;
-    LEDGER.unshift({ t:'刚刚', d:'智控台额度调整（补充永久包 +500 内部点）', pts:+500 });
-    render(); toast('✅ 已补充永久额度，切到 App/桌面端可立即看到补充包百分比！');
+    LEDGER.unshift({ t:'刚刚', d:'智控台手工补充永久额度（+500 内部点）', pts:+500 });
+    pushEmail(auth.email, '你的 WatcheRobot 账号收到一笔永久语音补充包',
+      `你好，运营团队已为你的账号 ${auth.email} 补充了一笔永不过期语音额度，已立即生效，无需重启设备。`);
+    render();
+    toast('✅ 已补充永久额度并发送邮件通知！');
   }
-  function opsGenCode() {
-    const code = 'WRP-COMP-' + Math.random().toString(36).substring(2,6).toUpperCase() + '-2026';
-    CODES.unshift({ code, sku:'补偿补充包（永不过期）', order:'后台生成', status:'unclaimed', by:'—' });
-    render(); toast('已生成补偿激活码：' + code);
+
+  function openGenCodeModal() {
+    document.getElementById('modal-content').innerHTML = `
+      <h3 style="margin:0 0 10px;">🎟️ 配置并生成 16 位激活码</h3>
+      <label style="font-size:12.5px; font-weight:600;">选择权益类型</label>
+      <select class="inp" id="gc-type">
+        <option value="plus">Plus 30天通行证（4x 额度 + 全多语种）</option>
+        <option value="pro">Pro 30天旗舰通行证（10x 额度 + 声音复刻）</option>
+        <option value="pack">畅聊补充包（永不过期）</option>
+      </select>
+      <label style="font-size:12.5px; font-weight:600;">接收邮箱（立即发送到模拟收件箱）</label>
+      <input class="inp" id="gc-email" value="${auth.email}" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-light" onclick="closeModal()">取消</button>
+        <button class="btn btn-blue" onclick="doGenCode()">生成并发邮件</button>
+      </div>`;
+    document.getElementById('modal').classList.add('open');
   }
-  function opsRevoke(idx) { CODES[idx].status = 'revoked'; render(); toast('已作废未核销激活码'); }
+
+  function doGenCode() {
+    const type = document.getElementById('gc-type').value;
+    const to = document.getElementById('gc-email').value || auth.email;
+    const sku = type==='pro' ? 'Pro 30天通行证' : type==='plus' ? 'Plus 30天通行证' : '畅聊补充包（永不过期）';
+    const code = 'WRP-' + type.toUpperCase() + '-' + Math.random().toString(36).substring(2,6).toUpperCase() + '-2026';
+    CODES.unshift({ code, sku, type, order:'智控台配置', status:'unclaimed', by:'—' });
+    pushEmail(to, `你的 WatcheRobot ${sku} 激活码已送达`, `你好，以下是管理员为你配置的专属 16 位激活码（${sku}），点击下方按钮可直接一键打开 App 核销生效：`, code);
+    closeModal(); render();
+    toast('📬 已生成激活码 ' + code + ' 并发送到右上角模拟邮箱！');
+  }
+
+  function resendCodeMail(idx) {
+    const c = CODES[idx];
+    pushEmail(auth.email, `重发：你的 WatcheRobot ${c.sku} 激活码`, `你好，这是重发的 16 位激活码（订单 ${c.order}），点击下方按钮即可一键激活：`, c.code);
+    toast('📬 已重发激活码邮件到右上角模拟邮箱！');
+  }
+
+  function openInbox() {
+    INBOX.forEach(m => m.unread = false);
+    updateInboxBadge();
+    document.getElementById('modal-content').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">📬 模拟用户邮箱收件箱（发件人：hello@orulink.ai）</h3>
+        <button class="btn btn-light" style="padding:2px 8px;" onclick="closeModal()">×</button>
+      </div>
+      ${INBOX.map(m => `
+        <div class="mail-item">
+          <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted);">
+            <span>收件人：<b>${m.to}</b></span><span>${m.time}</span>
+          </div>
+          <div style="font-weight:700; font-size:14px; margin:4px 0 6px;">${m.subject}</div>
+          <div style="font-size:12.5px; color:#334155;">${m.body}</div>
+          ${m.code ? `
+            <div class="code-card" style="font-size:15px; padding:10px;">${m.code}</div>
+            <button class="btn btn-dark btn-full" onclick="oneClickRedeemFromEmail('${m.code}')">🚀 模拟 Deep Link：一键打开 App 自动核销此码</button>
+          ` : ''}
+        </div>
+      `).join('')}`;
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function oneClickRedeemFromEmail(code) {
+    closeModal();
+    if (!auth.loggedIn) { auth.loggedIn = true; }
+    switchMode('app');
+    applyRedeemCode(code);
+  }
+
+  function applyRedeemCode(code) {
+    const idx = CODES.findIndex(c => c.code === code && c.status === 'unclaimed');
+    if (idx === -1) return toast('激活码无效或已被核销');
+    const c = CODES[idx];
+    c.status = 'claimed'; c.by = auth.email;
+    if (c.type === 'pro') st = JSON.parse(JSON.stringify(PRESETS.pro));
+    else if (c.type === 'plus') st = JSON.parse(JSON.stringify(PRESETS.plus));
+    else { st.packTot += 1500; st.packLeft += 1500; }
+    LEDGER.unshift({ t:'刚刚', d:`核销激活码 ${code}（${c.sku}）`, pts:+800 });
+    render();
+    toast(`🎉 激活成功！${c.sku} 已绑定到 ${auth.email}，3 秒热生效`);
+  }
+
+  /* Checkout, Persona, Redeem modals */
+  function openCheckout(name, price, type, desc) {
+    document.getElementById('modal-content').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">Shopify 结账预览（不发货 · 0 运费）</h3>
+        <button class="btn btn-light" style="padding:2px 8px;" onclick="closeModal()">×</button>
+      </div>
+      <div class="quota" style="display:flex; justify-content:space-between; align-items:center;">
+        <div><b>${name}</b><div style="font-size:12px; color:var(--muted);">${desc}</div></div>
+        <b style="font-size:20px;">${price}</b>
+      </div>
+      <label style="font-size:12.5px; font-weight:600;">结账邮箱（同 App 邮箱自动到账，异邮箱/送礼发 16 位激活码）：</label>
+      <input class="inp" id="ck-email" value="${auth.email}" />
+      <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; margin:4px 0 14px;">
+        <input type="checkbox" id="ck-gift" /> 买来送人 / 生成 16 位激活码发邮件
+      </label>
+      <button class="btn btn-dark btn-full" onclick="finishPay('${name}','${price}','${type}')">模拟 PayPal 付款成功 →</button>`;
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function finishPay(name, price, type) {
+    const email = (document.getElementById('ck-email').value || auth.email).trim();
+    const gift = document.getElementById('ck-gift').checked;
+    const matched = (!gift && email.toLowerCase() === auth.email.toLowerCase());
+    if (matched) {
+      if (type === 'pro') st = JSON.parse(JSON.stringify(PRESETS.pro));
+      else if (type === 'plus') st = JSON.parse(JSON.stringify(PRESETS.plus));
+      else { st.packTot += 500; st.packLeft += 500; }
+      pushEmail(email, `你的 WatcheRobot ${name} 已自动到账`, `感谢购买 ${name}（${price}）。系统已自动匹配到你的 WatcheRobot 账号 ${email}，权益已即时生效（订单已自动标记数字履约，云途物流已跳过）。`);
+      closeModal(); render();
+      toast(`✅ 付款成功并自动充入 ${email}！已发确认邮件到右上角模拟邮箱`);
+    } else {
+      const code = 'WRP-' + type.toUpperCase() + '-' + Math.random().toString(36).substring(2,6).toUpperCase() + '-2026';
+      CODES.unshift({ code, sku: name, type, order: '#1025', status: 'unclaimed', by: '—' });
+      pushEmail(email, `你的 WatcheRobot ${name} 激活码已送达`, `感谢购买 ${name}（${price}）。以下是你的专属 16 位激活码，点击下方按钮可一键打开 App 核销（或转发给朋友）：`, code);
+      closeModal(); render();
+      toast(`📬 已生成激活码 ${code} 并发送到右上角「模拟邮箱」，点邮箱可一键核销！`);
+    }
+  }
+
+  function openRedeem() {
+    const avail = CODES.filter(c => c.status === 'unclaimed').slice(0, 2);
+    document.getElementById('modal-content').innerHTML = `
+      <h3 style="margin:0 0 8px;">🎟️ 兑换 16 位激活码</h3>
+      <p style="margin:0 0 8px; font-size:12.5px; color:var(--muted);">可用测试码：${avail.map(c=>`<a href="javascript:void(0)" style="color:var(--blue); margin-right:8px;" onclick="document.getElementById('rd-in').value='${c.code}'">${c.code}（${c.sku}）</a>`).join('') || '可在智控台新建'}</p>
+      <input class="inp" id="rd-in" placeholder="输入 16 位激活码" style="font-family:monospace; text-transform:uppercase;" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-light" onclick="closeModal()">取消</button>
+        <button class="btn btn-dark" onclick="const v=(document.getElementById('rd-in').value||'').trim().toUpperCase(); closeModal(); applyRedeemCode(v);">立即核销</button>
+      </div>`;
+    document.getElementById('modal').classList.add('open');
+  }
 
   function openPlanSheet() {
     const pm = pctMonth(), pp = pctPack();
@@ -750,10 +771,8 @@
         <div style="display:flex; justify-content:space-between;"><b>${st.name}</b><span>${st.renew}</span></div>
         <div style="font-size:22px; font-weight:800; margin:4px 0;">月度剩余 ${pm}% ${st.packLeft>0?`<span style="font-size:13px; color:var(--green);">+ 永久补充包 ${pp}%</span>`:''}</div>
         <div class="bar-bg"><div class="bar-fg ${barClass(pm)}" style="width:${pm}%"></div></div>
-        <div style="font-size:11.5px; color:var(--muted);">仅在实际开口对话时消耗，开机待机不计费；Studio 拟真音色消耗为标准音色 3 倍。</div>
       </div>
-      <div style="font-weight:700; font-size:12.5px; margin:10px 0 6px;">最近有效语音记录</div>
-      ${LEDGER.map(r => `<div class="kv"><div><div>${r.d}</div><div style="font-size:11px;color:var(--muted);">${r.t}</div></div><b style="color:${r.pts>0?'var(--green)':'var(--muted)'};">${r.pts>0?'已发放':'已计入'}</b></div>`).join('')}
+      ${LEDGER.slice(0,5).map(r => `<div class="kv"><div><div>${r.d}</div><div style="font-size:11px;color:var(--muted);">${r.t}</div></div><b style="color:${r.pts>0?'var(--green)':'var(--muted)'};">${r.pts>0?'已发放':'已计入'}</b></div>`).join('')}
       <div style="display:flex; gap:8px; margin-top:14px;">
         <button class="btn btn-dark" style="flex:1;" onclick="closeModal(); switchMode('web');">去官网升级 / 买补充包</button>
         <button class="btn btn-light" onclick="openRedeem()">🎟️ 兑激活码</button>
@@ -767,77 +786,70 @@
         <h3 style="margin:0;">📊 有效语音使用记录</h3>
         <button class="btn btn-light" style="padding:2px 8px;" onclick="closeModal()">×</button>
       </div>
-      ${LEDGER.map(r => `<div class="kv"><div><div>${r.d}</div><div style="font-size:11px;color:var(--muted);">${r.t}</div></div><b style="color:${r.pts>0?'var(--green)':'var(--ink)'};">${mode==='ops'?(r.pts>0?'+'+r.pts:r.pts)+' 点':(r.pts>0?'发放':'消耗')}</b></div>`).join('')}`;
+      ${LEDGER.map(r => `<div class="kv"><div><div>${r.d}</div><div style="font-size:11px;color:var(--muted);">${r.t}</div></div><b>${mode==='ops'?(r.pts>0?'+'+r.pts:r.pts)+' 点':(r.pts>0?'发放':'消耗')}</b></div>`).join('')}`;
     document.getElementById('modal').classList.add('open');
   }
 
-  function openCheckout(name, price, desc) {
+  function openPersonaManager() {
+    const canCustom = st.maxCustom > 0;
     document.getElementById('modal-content').innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">Shopify 结账预览（不发货）</h3>
+        <h3 style="margin:0;">🎭 小智人格与音色管理（${auth.email}）</h3>
         <button class="btn btn-light" style="padding:2px 8px;" onclick="closeModal()">×</button>
       </div>
-      <div class="quota" style="display:flex; justify-content:space-between; align-items:center;">
-        <div><b>${name}</b><div style="font-size:12px; color:var(--muted);">${desc} · 运费 $0</div></div>
-        <b style="font-size:20px;">${price}</b>
-      </div>
-      <label style="font-size:12.5px; font-weight:600;">结账邮箱（同 App 邮箱自动到账，未注册或送礼发激活码）：</label>
-      <input class="inp" id="ck-email" value="alex@example.com" />
-      <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; margin:4px 0 14px;">
-        <input type="checkbox" id="ck-gift" /> 买来送人 / 生成 16 位激活码发邮件
-      </label>
-      <button class="btn btn-dark btn-full" onclick="finishPay('${name}','${price}')">模拟 PayPal 付款成功 →</button>`;
-    document.getElementById('modal').classList.add('open');
-  }
-
-  function finishPay(name, price) {
-    const _gift = document.getElementById('ck-gift').checked;
-    if (!_gift) {
-      if (name.includes('Pro')) { st = JSON.parse(JSON.stringify(PRESETS.pro)); }
-      else if (name.includes('Plus')) { st = JSON.parse(JSON.stringify(PRESETS.plus)); }
-      else if (name.includes('补充包')) { st.packTot += 500; st.packLeft += 500; }
-    }
-    const email = document.getElementById('ck-email').value || 'alex@example.com';
-    const gift = document.getElementById('ck-gift').checked;
-    document.getElementById('modal-content').innerHTML = `
-      <div style="background:var(--green-bg); color:var(--green); padding:8px 12px; border-radius:8px; font-size:12.5px; font-weight:600; margin-bottom:12px;">
-        ✓ 订单已付款并自动标记数字履约（云途物流脚本静默跳过）
-      </div>
-      ${gift ? `<p style="margin:0 0 6px;">已生成 16 位激活码并由 <code>hello@orulink.ai</code> 发往 <b>${email}</b>：</p><div class="code-card">WRP-PLUS-2026-DEMO</div>`
-             : `<p style="margin:0 0 8px;">已自动匹配账号 <b>${email}</b>，<b>${name}（${price}）</b> 已即时生效！</p>`}
-      <div style="display:flex; gap:8px; margin-top:14px;">
-        <button class="btn btn-dark" style="flex:1;" onclick="closeModal(); switchMode('app');">去手机 App 查看百分比与人格 →</button>
-        <button class="btn btn-light" onclick="closeModal()">关闭</button>
-      </div>`;
-  }
-
-  function openRedeem() {
-    document.getElementById('modal-content').innerHTML = `
-      <h3 style="margin:0 0 8px;">🎟️ 兑换 16 位激活码</h3>
-      <p style="margin:0 0 8px; font-size:12.5px; color:var(--muted);">点测试码填入：<a href="javascript:void(0)" style="color:var(--blue);" onclick="document.getElementById('rd-in').value='WRP-PLUS-2026-DEMO'">WRP-PLUS-2026-DEMO（升 Plus）</a> ｜ <a href="javascript:void(0)" style="color:var(--blue);" onclick="document.getElementById('rd-in').value='WRP-PACK-1500-DEMO'">WRP-PACK-1500-DEMO（永久补充包）</a></p>
-      <input class="inp" id="rd-in" placeholder="输入 16 位激活码" style="font-family:monospace; text-transform:uppercase;" />
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button class="btn btn-light" onclick="closeModal()">取消</button>
-        <button class="btn btn-dark" onclick="doRedeem()">立即核销</button>
+      ${userPersonas.map((p, idx) => {
+        const locked = p.type === 'custom' && !canCustom;
+        return `<div class="slot-card ${p.active?'active':''}" style="${locked?'opacity:0.6;':''}">
+          <div><div style="font-weight:700;">${p.name} <span class="badge ${p.type==='custom'?'b-blue':'b-gray'}">${p.type==='custom'?'自定义':'官方预设'}</span> ${p.active?'<span class="badge b-green">生效中</span>':''}</div><div style="font-size:12px; color:var(--muted);">称呼：${p.callUser} · ${p.voice}</div></div>
+          <div style="display:flex; gap:6px;">${locked ? `<button class="btn btn-light" style="padding:4px 9px; font-size:12px;" onclick="closeModal(); switchMode('web');">🔒 Plus 解锁</button>` : `<button class="btn btn-light" style="padding:4px 9px; font-size:12px;" onclick="openEditPersona(${idx})">编辑</button>${!p.active?`<button class="btn btn-dark" style="padding:4px 9px; font-size:12px;" onclick="activatePersona(${idx})">启用</button>`:''}`}</div>
+        </div>`;
+      }).join('')}
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+        <span style="font-size:12px; color:var(--muted);">自定义槽位：${customCount()} / ${st.maxCustom}</span>
+        ${customCount() < st.maxCustom ? `<button class="btn btn-dark" onclick="openEditPersona(-1)">+ 新建自定义人格</button>` : `<button class="btn btn-light" onclick="closeModal(); switchMode('web');">升级解锁更多 ↗</button>`}
       </div>`;
     document.getElementById('modal').classList.add('open');
   }
-  function doRedeem() {
-    const v = (document.getElementById('rd-in').value || '').trim().toUpperCase();
-    if (v === 'WRP-PLUS-2026-DEMO') {
-      st = JSON.parse(JSON.stringify(PRESETS.plus));
-      CODES[0].status = 'claimed'; CODES[0].by = 'alex@example.com';
-      closeModal(); render(); toast('🎉 已升级 Plus 会员，解锁全多语种与 1 个自定义人格！');
-    } else if (v === 'WRP-PACK-1500-DEMO') {
-      st.packTot += 1500; st.packLeft += 1500;
-      CODES[1].status = 'claimed'; CODES[1].by = 'alex@example.com';
-      closeModal(); render(); toast('🎉 永久补充包已到账（剩余 100%）');
-    } else { toast('请点击上方测试码体验核销'); }
+
+  function openEditPersona(idx) {
+    const isNew = idx === -1;
+    const p = isNew ? { type:'custom', name:'', callUser:'Alex', voice:'Skylar（Studio 3x）', style:'', catchphrase:'' } : userPersonas[idx];
+    const basicOnly = (st.tier === 'free' && p.type === 'preset');
+    document.getElementById('modal-content').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">${isNew ? '新建自定义人格' : '编辑人格：' + p.name}</h3>
+        <button class="btn btn-light" style="padding:2px 8px;" onclick="openPersonaManager()">← 返回</button>
+      </div>
+      <label style="font-size:12.5px; font-weight:600;">机器人名字</label><input class="inp" id="ep-name" value="${p.name}" />
+      <label style="font-size:12.5px; font-weight:600;">对你的称呼</label><input class="inp" id="ep-call" value="${p.callUser}" />
+      <label style="font-size:12.5px; font-weight:600;">绑定音色</label>
+      <select class="inp" id="ep-voice">
+        <option ${p.voice.includes('Jennifer')?'selected':''}>Jennifer（Standard 1x · 英文）</option>
+        ${!basicOnly?`<option ${p.voice.includes('Cherry')?'selected':''}>Cherry（Standard 1x · 多语种）</option><option ${p.voice.includes('Skylar')?'selected':''}>Skylar（Studio 3x · 拟真情感）</option>`:''}
+        ${st.cloneSlots>0?`<option ${p.voice.includes('复刻')?'selected':''}>我的本人复刻音色（Pro 专属）</option>`:''}
+      </select>
+      <label style="font-size:12.5px; font-weight:600;">性格与说话风格</label><input class="inp" id="ep-style" value="${p.style}" ${basicOnly?'disabled':''} />
+      <button class="btn btn-dark btn-full" onclick="savePersona(${idx})">保存并 3 秒热更新</button>`;
   }
 
+  function savePersona(idx) {
+    const obj = { name: document.getElementById('ep-name').value || '新伙伴', callUser: document.getElementById('ep-call').value || 'Alex', voice: document.getElementById('ep-voice').value, style: document.getElementById('ep-style').value || '自然友好', catchphrase: '' };
+    if (idx === -1) { userPersonas.forEach(x=>x.active=false); userPersonas.push({ id:'up-'+Date.now(), type:'custom', ...obj, active:true }); }
+    else Object.assign(userPersonas[idx], obj);
+    closeModal(); render(); toast('✅ 人格已保存，小智智控台与机器人已同步热生效！');
+  }
+  function activatePersona(idx) { userPersonas.forEach((p,i)=>p.active=(i===idx)); openPersonaManager(); render(); toast('已切换生效人格：'+userPersonas[idx].name); }
+  function openAddTemplate() {
+    document.getElementById('modal-content').innerHTML = `<h3 style="margin:0 0 10px;">+ 新建官方模板</h3><input class="inp" id="nt-name" placeholder="模板名称（如：英语口语教练 Emma）" /><select class="inp" id="nt-tier"><option>Basic</option><option selected>Plus</option></select><input class="inp" id="nt-style" placeholder="性格设定摘要" /><div style="display:flex; gap:8px; justify-content:flex-end;"><button class="btn btn-light" onclick="closeModal()">取消</button><button class="btn btn-blue" onclick="TEMPLATES.push({id:'t'+Date.now(),name:document.getElementById('nt-name').value||'口语教练 Emma',tier:document.getElementById('nt-tier').value,lang:'全多语种',voice:'Skylar（Studio 3x）',style:document.getElementById('nt-style').value||'自然陪练',tools:['天气与时间']}); closeModal(); render(); toast('已发布官方模板');">发布模板</button></div>`;
+    document.getElementById('modal').classList.add('open');
+  }
+  function toggleTool(i) { XZ_TOOLS[i].enabled=!XZ_TOOLS[i].enabled; render(); toast('已更新工具配置'); }
+  function cycleVoiceTier(i) { const o=['Basic','Plus','Pro']; XZ_VOICES[i].tier=o[(o.indexOf(XZ_VOICES[i].tier)+1)%3]; render(); toast('已调整音色档位'); }
+  function opsResetPersona() { userPersonas.forEach(p=>p.active=(p.id==='up-1')); render(); toast('已恢复默认官方模板'); }
+  function opsRevoke(idx) { CODES[idx].status='revoked'; render(); toast('已作废激活码'); }
   function closeModal() { document.getElementById('modal').classList.remove('open'); }
   let tt;
-  function toast(m) { const e=document.getElementById('toast'); e.innerText=m; e.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('show'),2800); }
+  function toast(m) { const e=document.getElementById('toast'); e.innerText=m; e.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('show'),3000); }
 
   function render() {
     const el = document.getElementById('stage');
@@ -846,9 +858,9 @@
     else if (mode === 'desk') el.innerHTML = renderDesk();
     else el.innerHTML = renderOps();
   }
-
+  updateInboxBadge();
   const _v = new URLSearchParams(location.search).get('view');
-  if (_v && ['web','app','desk','ops'].includes(_v)) { switchMode(_v); } else { render(); }
+  if (_v && ['web','app','desk','ops'].includes(_v)) switchMode(_v); else render();
 </script>
 </body>
 </html>
