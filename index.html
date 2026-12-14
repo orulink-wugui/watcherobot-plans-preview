@@ -375,79 +375,173 @@
     `;
   }
 
-  /* 4. COMPANY OPS ADMIN (manager-web) */
+  /* 4. XIAOZHI MANAGER-WEB (1:1 Faithful Console + Supabase Account Sync) */
+  let xzTab = 'devices'; // agents | devices | models | accounts
+  const XZ_TOOLS = [
+    { name:'天气查询 / 时间播报', scope:'基础工具', tier:'Basic 起', enabled:true },
+    { name:'拍照识物（视觉问答 · 1点/次）', scope:'视觉 MCP', tier:'Plus 起', enabled:true },
+    { name:'语音口令切换人格（"切换到小可"）', scope:'人格工具', tier:'Pro 专属', enabled:true },
+    { name:'日程提醒 / 通讯录联动', scope:'设备能力', tier:'Plus 起', enabled:true }
+  ];
+  const XZ_VOICES = [
+    { label:'Jennifer / Ryan（英文）', internal:'阿里云 Qwen3-TTS（直连）', tier:'Basic', rate:'1x' },
+    { label:'Cherry / Ethan（中/日/韩/欧）', internal:'阿里云 Qwen3-TTS（直连）', tier:'Plus', rate:'1x' },
+    { label:'Skylar 拟真情感女声', internal:'Cartesia Sonic-3（VILab）', tier:'Plus', rate:'3x' },
+    { label:'本人 3-10s 秒级复刻槽位', internal:'Cartesia 复刻（VILab）', tier:'Pro', rate:'3x' }
+  ];
+
+  function setXzTab(t) { xzTab = t; render(); }
+
   function renderOps() {
     const tot = st.mLeft + st.pack;
-    return `
-      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <h2 style="margin:0; font-size:20px;">🛠️ 公司运营后台 · 小智智控台（manager-web 改造预览）</h2>
-          <div style="font-size:12.5px; color:var(--muted);">钱归 Shopify、模型归 VILab，<b>所有用户订阅、余点、激活码、客服补偿全部在小智智控台一处闭环管理</b>（改动会实时同步到前面 App/桌面端视图！）</div>
+    const navBtn = (id, label) => `<button onclick="setXzTab('${id}')" style="border:none; padding:7px 14px; border-radius:8px; font-size:12.5px; font-weight:600; background:${xzTab===id?'#2858d1':'transparent'}; color:${xzTab===id?'#fff':'#334155'};">${label}</button>`;
+
+    let body = '';
+    if (xzTab === 'agents') {
+      body = `
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <b>智能体模板（原有 AgentTemplateManagement 扩展）</b>
+              <span class="badge b-blue">按套餐自动匹配默认模板</span>
+            </div>
+            <div class="kv"><span><b>Basic 默认模板</b>（仅英文）</span><span>阿里云英文(1x) · 3 预设人格</span></div>
+            <div class="kv"><span><b>Plus 模板</b>（全多语种）</span><span>阿里云多语(1x) + Cartesia(3x) · 1 自定义</span></div>
+            <div class="kv"><span><b>Pro 模板</b>（声音复刻）</span><span>全模型 + 1 复刻槽 · 3 自定义人格</span></div>
+          </div>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <b>工具与 MCP 插件配置（原有 ToolManagement 扩展）</b>
+              <span class="badge b-gray">新增「适用档位」开关</span>
+            </div>
+            ${XZ_TOOLS.map((t,i) => `
+              <div class="kv">
+                <div><b>${t.name}</b> <span class="badge b-gray">${t.scope}</span></div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="badge ${t.tier.includes('Pro')?'b-amber':t.tier.includes('Plus')?'b-blue':'b-gray'}">${t.tier}</span>
+                  <button class="btn btn-light" style="padding:2px 8px; font-size:11.5px;" onclick="toggleTool(${i})">${t.enabled?'已启用':'已停用'}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
         </div>
-        <button class="btn btn-dark" onclick="opsGenCode()">+ 生成补偿 / 渠道激活码</button>
-      </div>
-
-      <div class="card" style="margin-bottom:16px;">
-        <div style="font-weight:700; margin-bottom:10px;">① 新增页面：用户订阅与额度管理（数据源自海外 Supabase，经 manager-api 代理）</div>
-        <table class="ops-table">
-          <thead>
-            <tr><th>用户邮箱（Supabase）</th><th>绑定设备</th><th>当前套餐</th><th>月度余点 / 加油包</th><th>客服操作（实时热生效）</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><b>alex@example.com</b></td>
-              <td><code>WR-80B5-4EEF-B078</code> <span class="badge b-green">在线</span></td>
-              <td><span class="badge ${st.badge}">${st.name}</span></td>
-              <td><b>${tot} 点</b>（月 ${st.mLeft} + 包 ${st.pack}）</td>
-              <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn btn-light" style="padding:4px 9px; font-size:12px;" onclick="opsGiftPoints()">+ 手工赠 500 点</button>
-                <button class="btn btn-light" style="padding:4px 9px; font-size:12px;" onclick="setTier('pro')">一键升 Pro</button>
-                <button class="btn btn-light" style="padding:4px 9px; font-size:12px; color:var(--red);" onclick="toast('已解绑设备并向 xiaozhi-server 发送踢下线指令')">解绑踢下线</button>
-              </td>
-            </tr>
-            <tr>
-              <td>sarah@gmail.com</td>
-              <td><code>WR-3A19-7C02-D411</code> <span class="badge b-gray">离线</span></td>
-              <td><span class="badge b-amber">Pro 旗舰版</span></td>
-              <td><b>2,410 点</b>（月 1,910 + 包 500）</td>
-              <td><button class="btn btn-light" style="padding:4px 9px; font-size:12px;" onclick="toast('查看 sarah@gmail.com 消费流水')">查流水</button></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="grid-2">
+        <div class="card" style="background:#f8fafc; font-size:12.5px; color:#475569;">
+          <b>热更新机制：</b>在智控台修改智能体模板、提示词或工具开关后，<code>xiaozhi-server</code> 通过 3 秒配置指纹监视器自动热重载，设备下一句话生效，无需重启硬件。
+        </div>`;
+    } else if (xzTab === 'devices') {
+      body = `
         <div class="card">
-          <div style="font-weight:700; margin-bottom:10px;">② 新增页面：Shopify 订单与激活码追踪</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <div>
+              <b>设备管理（原有 DeviceManagement.vue · 已联动海外 Supabase 账号）</b>
+              <div style="font-size:12px; color:var(--muted);">通过已有 <code>SupabaseDeviceAccountGateway</code> 只读联动绑定邮箱、套餐与剩余点数，不把 C 端买家混入内部管理员表 <code>sys_user</code>。</div>
+            </div>
+            <span class="badge b-green">● Supabase 国际区账号联动正常</span>
+          </div>
           <table class="ops-table">
-            <thead><tr><th>激活码</th><th>商品 / 订单</th><th>状态</th><th>操作</th></tr></thead>
+            <thead>
+              <tr><th>设备 MAC / 设备码</th><th>联动 Supabase 账号</th><th>绑定套餐</th><th>可用点数（月+包）</th><th>AI Chat 凭证</th><th>管理操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>80:b5:4e:ef:b0:78</code><br/><span style="font-size:11px;color:var(--muted);">WR-80B5-4EEF-B078</span></td>
+                <td><b>alex@example.com</b></td>
+                <td><span class="badge ${st.badge}">${st.name}</span></td>
+                <td><b>${tot} 点</b>（${st.mLeft} + ${st.pack}）</td>
+                <td><span class="badge b-green">有效 · 在线</span></td>
+                <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="opsGiftPoints()">额度调整 (+500点)</button>
+                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px; color:var(--red);" onclick="toast('已调 Supabase 解绑并断开该设备旧 WebSocket 连接')">解绑并踢下线</button>
+                </td>
+              </tr>
+              <tr>
+                <td><code>3a:19:7c:02:d4:11</code><br/><span style="font-size:11px;color:var(--muted);">WR-3A19-7C02-D411</span></td>
+                <td>sarah@gmail.com</td>
+                <td><span class="badge b-amber">Pro 旗舰版</span></td>
+                <td><b>2,410 点</b>（1,910 + 500）</td>
+                <td><span class="badge b-gray">离线</span></td>
+                <td><button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="openLedgerModal()">查看消费流水</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>`;
+    } else if (xzTab === 'models') {
+      body = `
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <div>
+              <b>模型与音色分级配置（原有 ModelConfig + VoiceResourceManagement 扩展）</b>
+              <div style="font-size:12px; color:var(--muted);">新增 <code>tier_level</code>（开放档位）与 <code>rate_multiplier</code>（扣点倍率）2 个字段；对外隐藏底层厂商名，后台随时切换路由，无需发版。</div>
+            </div>
+            <span class="badge b-blue">Cartesia 复刻槽位池：已用 14 / 100</span>
+          </div>
+          <table class="ops-table">
+            <thead><tr><th>对外音色展示名（C端可见）</th><th>内部路由通道（仅研发/管理员可见）</th><th>开放档位（可点击切换）</th><th>扣点倍率</th></tr></thead>
+            <tbody>
+              ${XZ_VOICES.map((v,i) => `
+                <tr>
+                  <td><b>${v.label}</b></td>
+                  <td><code>${v.internal}</code></td>
+                  <td><button class="btn btn-light" style="padding:2px 10px; font-size:12px;" onclick="cycleVoiceTier(${i})">${v.tier} 起 ↻</button></td>
+                  <td><span class="badge ${v.rate==='3x'?'b-amber':'b-gray'}">${v.rate}（${v.rate==='3x'?'Studio':'Standard'}）</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else {
+      body = `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <div>
+              <b>海外账户与激活码追踪（新增菜单：挂在「参数字典」下，代理查询 Supabase 账本）</b>
+              <div style="font-size:12px; color:var(--muted);">用于核查 Shopify 订单是否自动到账、16 位激活码被谁核销、以及补发/作废未核销码。</div>
+            </div>
+            <button class="btn btn-dark" onclick="opsGenCode()">+ 生成渠道 / 补偿激活码</button>
+          </div>
+          <table class="ops-table">
+            <thead><tr><th>16 位激活码</th><th>商品 / Shopify 订单</th><th>核销状态</th><th>管理操作</th></tr></thead>
             <tbody>
               ${CODES.map((c, idx) => `
                 <tr>
                   <td><code>${c.code}</code></td>
                   <td>${c.sku}（${c.order}）</td>
                   <td><span class="badge ${c.status==='claimed'?'b-green':c.status==='revoked'?'b-red':'b-amber'}">${c.status==='claimed'?'已核销 · '+c.by:c.status==='revoked'?'已作废':'待核销'}</span></td>
-                  <td>${c.status==='unclaimed' ? `<button class="btn btn-light" style="padding:3px 8px; font-size:11.5px;" onclick="opsRevoke(${idx})">作废</button>` : '—'}</td>
+                  <td>${c.status==='unclaimed' ? `<button class="btn btn-light" style="padding:3px 8px; font-size:11.5px; margin-right:6px;" onclick="toast('已通过 hello@orulink.ai 重发激活邮件')">重发邮件</button><button class="btn btn-light" style="padding:3px 8px; font-size:11.5px; color:var(--red);" onclick="opsRevoke(${idx})">作废</button>` : '—'}</td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
-        </div>
+        </div>`;
+    }
 
-        <div class="card">
-          <div style="font-weight:700; margin-bottom:10px;">③ 现有音色管理加 2 个运营字段（零发版调档与倍率）</div>
-          <table class="ops-table">
-            <thead><tr><th>对外音色名</th><th>开放档位（tier_level）</th><th>扣点倍率</th></tr></thead>
-            <tbody>
-              <tr><td>Jennifer / Ryan（英文）</td><td><span class="badge b-gray">Basic 起</span></td><td><b>1x</b>（Standard）</td></tr>
-              <tr><td>Cherry / Ethan（多语种）</td><td><span class="badge b-blue">Plus 起</span></td><td><b>1x</b>（Standard）</td></tr>
-              <tr><td>Skylar 拟真女声</td><td><span class="badge b-blue">Plus 起</span></td><td><b>3x</b>（Studio）</td></tr>
-              <tr><td>本人声音复刻槽位</td><td><span class="badge b-amber">Pro 专属</span></td><td><b>1x</b>（Standard）</td></tr>
-            </tbody>
-          </table>
+    return `
+      <div style="border:1px solid #cbd5e1; border-radius:16px; overflow:hidden; background:#f4f7fb; box-shadow:0 12px 32px rgba(0,0,0,0.06);">
+        <!-- 1:1 Faithful Xiaozhi HeaderBar.vue -->
+        <div style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:10px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+            <strong style="color:#2858d1; font-size:15px;">小智智控台 · manager-web</strong>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              ${navBtn('agents', '🤖 智能体与工具配置')}
+              ${navBtn('devices', '📱 设备管理（账号联动）')}
+              ${navBtn('models', '🎙️ 模型与音色分级')}
+              ${navBtn('accounts', '🎟️ 海外账户与激活码')}
+            </div>
+          </div>
+          <span class="badge b-blue">管理员：admin（内部台 · 与 C 端 Supabase 单向代理联动）</span>
         </div>
+        <div style="padding:18px;">${body}</div>
       </div>
     `;
+  }
+
+  function toggleTool(i) { XZ_TOOLS[i].enabled = !XZ_TOOLS[i].enabled; render(); toast('已更新工具配置，3 秒内热同步至设备'); }
+  function cycleVoiceTier(i) {
+    const order = ['Basic', 'Plus', 'Pro'];
+    const cur = order.indexOf(XZ_VOICES[i].tier);
+    XZ_VOICES[i].tier = order[(cur + 1) % 3];
+    render();
+    toast('已调整音色开放档位为：' + XZ_VOICES[i].tier + ' 起（无需发版立即生效）');
   }
 
   function render() {
