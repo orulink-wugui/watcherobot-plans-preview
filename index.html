@@ -1,1172 +1,906 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WatcheRobot 海外版商业化多方案交互沙盒（3套定价方案 · 2套交付模式 · 共享Key复刻隔离）</title>
-  <style>
-    :root {
-      --ink:#151515; --muted:#6b6b69; --line:#e2e2de; --paper:#fff; --bg:#eeefed;
-      --soft:#f5f5f3; --green:#15803d; --green-bg:#dcfce7; --amber:#b45309; --amber-bg:#fef3c7;
-      --red:#b91c1c; --red-bg:#fee2e2; --blue:#2858d1; --blue-bg:#e8efff; --purple:#6d28d9; --purple-bg:#ede9fe;
-    }
-    * { box-sizing:border-box; }
-    html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-size:13.5px; line-height:1.55; }
-    button, input, select { font:inherit; }
-    button { cursor:pointer; }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WatcheRobot 海外版商业化 V2 · 四端可交互演示台（免真账号登录）</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --blue: #2563eb;
+    --purple: #7c3aed;
+    --green: #059669;
+    --amber: #d97706;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  /* Top Demo Control Bar */
+  .demo-bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.2);
+  }
+  .demo-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; }
+  .demo-brand .tag { background: #1d4ed8; color: #dbeafe; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .demo-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .demo-tab {
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #cbd5e1;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .demo-tab.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  .demo-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .demo-controls select, .demo-controls button {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .demo-controls button:hover { background: #334155; }
 
-    .topbar { position:sticky; top:0; z-index:60; background:#151515; color:#fff; box-shadow:0 2px 12px rgba(0,0,0,0.18); }
-    .topbar-row1 { padding:10px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-bottom:1px solid rgba(255,255,255,0.1); }
-    .topbar-row2 { padding:8px 18px; background:#202124; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12px; }
-    .seg { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-    .seg-btn { border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.08); color:#e5e5e5; padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:600; transition:all .15s; }
-    .seg-btn.active { background:#fff; color:#151515; border-color:#fff; }
-    .seg-btn:hover:not(.active) { background:rgba(255,255,255,0.16); }
-    .scheme-btn { border:1px solid rgba(255,255,255,0.2); background:transparent; color:#d4d4d8; padding:4px 11px; border-radius:7px; font-size:12px; font-weight:600; transition:all .15s; }
-    .scheme-btn.active { background:#2563eb; color:#fff; border-color:#2563eb; }
-    .scheme-btn.active-alt { background:#059669; color:#fff; border-color:#059669; }
-    .inbox-btn { background:#2563eb; color:#fff; border:none; padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:6px; }
-    .inbox-cnt { background:#ef4444; color:#fff; border-radius:999px; padding:0 7px; font-size:11px; }
+  .stage { max-width: 1260px; margin: 22px auto 48px; padding: 0 18px; }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 120;
+    background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 12px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+    display: none; max-width: 420px;
+  }
+  .toast.show { display: block; }
+  .toast.ok { border-left: 4px solid #10b981; }
+  .toast.warn { border-left: 4px solid #f59e0b; }
 
-    .container { max-width:1120px; margin:20px auto 64px; padding:0 18px; }
-    .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; }
-    .scheme-banner { background:#fff; border:1px solid #cbd5e1; border-left:4px solid var(--blue); border-radius:12px; padding:12px 16px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
-    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
-    @media (max-width:780px) { .grid-3, .grid-2 { grid-template-columns:1fr; } }
+  /* Shared pills & buttons */
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .pill-basic { background: #e2e8f0; color: #334155; }
+  .pill-plus { background: #dbeafe; color: #1d4ed8; }
+  .pill-pro { background: #ede9fe; color: #6d28d9; }
+  .pill-test { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+  .btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all .15s;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-primary:hover { background: #1e293b; }
+  .btn-blue { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .btn-blue:hover { background: #1d4ed8; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .input {
+    width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 11px;
+    font-size: 13px; color: var(--ink); background: #fff;
+  }
 
-    .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; }
-    .b-dark { background:#151515; color:#fff; }
-    .b-green { background:var(--green-bg); color:var(--green); }
-    .b-amber { background:var(--amber-bg); color:var(--amber); }
-    .b-blue { background:var(--blue-bg); color:var(--blue); }
-    .b-purple { background:var(--purple-bg); color:var(--purple); }
-    .b-gray { background:var(--soft); color:var(--muted); }
-    .b-red { background:var(--red-bg); color:var(--red); }
+  /* 1. Phone App Mock Frame */
+  .phone-wrap { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .phone-frame {
+    width: 390px; background: #f8fafc; border-radius: 38px;
+    border: 10px solid #0f172a; box-shadow: 0 24px 60px rgba(15,23,42,0.18);
+    overflow: hidden; min-height: 740px; display: flex; flex-direction: column;
+  }
+  .phone-status {
+    background: #fff; padding: 10px 20px 8px; display: flex; justify-content: space-between;
+    font-size: 12px; font-weight: 700; color: #0f172a; border-bottom: 1px solid #f1f5f9;
+  }
+  .phone-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .app-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+  }
+  .ring-row { display: flex; align-items: center; gap: 14px; }
+  .ring-box { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+  .ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; }
 
-    .btn { border-radius:9px; padding:8px 13px; font-size:12.5px; font-weight:600; border:1px solid var(--ink); transition:all .15s; }
-    .btn-dark { background:var(--ink); color:#fff; }
-    .btn-blue { background:var(--blue); color:#fff; border-color:var(--blue); }
-    .btn-light { background:#fff; color:var(--ink); border-color:var(--line); }
-    .btn-light:hover { background:var(--soft); }
-    .btn-full { width:100%; }
+  .side-guide {
+    width: 360px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+  }
+  .side-guide h3 { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+  .side-guide ul { padding-left: 18px; font-size: 13px; color: #475569; line-height: 1.7; }
 
-    .price { font-size:30px; font-weight:800; letter-spacing:-0.02em; }
-    .quota { background:var(--soft); border-radius:10px; padding:10px 12px; margin:10px 0; font-size:12.5px; }
-    ul.fl { list-style:none; padding:0; margin:0 0 14px; }
-    ul.fl li { padding:3.5px 0; font-size:12.5px; }
-    ul.fl li.no { color:#9a9a95; }
+  /* 2. Desktop App Mock Frame */
+  .desktop-frame {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(15,23,42,0.1); overflow: hidden;
+  }
+  .desktop-titlebar {
+    background: #f8fafc; border-bottom: 1px solid var(--line); padding: 10px 18px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700;
+  }
+  .desktop-grid { display: grid; grid-template-columns: 220px 1fr; min-height: 600px; }
+  .desktop-nav { background: #f8fafc; border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .desktop-nav-item { padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; }
+  .desktop-nav-item.active { background: #e0e7ff; color: #1d4ed8; font-weight: 800; }
+  .desktop-main { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; }
 
-    /* Phone App */
-    .phone { max-width:406px; margin:0 auto; background:#1b1b1b; border-radius:40px; padding:11px; box-shadow:0 20px 50px rgba(0,0,0,0.2); }
-    .phone-in { background:#f5f5f3; border-radius:30px; overflow:hidden; min-height:670px; display:flex; flex-direction:column; }
-    .p-nav { background:#fff; padding:13px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:15px; }
-    .p-body { padding:14px; display:flex; flex-direction:column; gap:11px; flex:1; }
-    .acc-card { background:#fff; border-radius:14px; padding:13px 14px; border:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:10px; }
-    .acc-head { display:flex; align-items:center; gap:10px; min-width:0; }
-    .avatar { width:42px; height:42px; border-radius:50%; background:#151515; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; flex-shrink:0; }
-    .quick-logout { border:1px solid var(--line); background:var(--soft); border-radius:8px; padding:5px 10px; font-size:12px; color:var(--ink); white-space:nowrap; }
-    .entry-card { background:#fff; border-radius:14px; padding:12px 14px; border:1px solid var(--line); display:flex; align-items:center; gap:12px; cursor:pointer; }
-    .entry-card:hover { background:#fafaf8; }
-    .entry-card.new-entry { border:1.5px solid #151515; background:#fdfdfc; flex-direction:column; align-items:stretch; gap:8px; }
-    .icon-box { width:38px; height:38px; border-radius:10px; background:var(--soft); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
-    .entry-col { flex:1; min-width:0; }
-    .entry-title { font-weight:700; font-size:14px; }
-    .entry-sub { font-size:11.5px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .sec-title { font-size:12px; color:var(--muted); font-weight:600; padding:2px 4px 0; }
-    .grp-card { background:#fff; border-radius:14px; border:1px solid var(--line); overflow:hidden; }
-    .grp-row { padding:11px 14px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #f0f0ec; cursor:pointer; }
-    .grp-row:last-child { border-bottom:none; }
+  /* 3. Portal /plans Mock */
+  .portal-frame {
+    background: #0b1120; color: #f8fafc; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15,23,42,0.22); border: 1px solid #1e293b;
+  }
+  .portal-nav {
+    padding: 16px 28px; border-bottom: 1px solid #1e293b; display: flex;
+    justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .portal-body { padding: 26px 28px 34px; }
+  .portal-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .p-card {
+    background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 20px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  }
+  .p-card.hl { border-color: #3b82f6; background: linear-gradient(180deg, #172554 0%, #111827 55%); }
+  .p-card.pro { border-color: #8b5cf6; background: linear-gradient(180deg, #2e1065 0%, #111827 55%); }
+  .p-price { font-size: 30px; font-weight: 900; }
+  .p-list { list-style: none; font-size: 12.8px; color: #cbd5e1; line-height: 1.8; }
 
-    /* Desktop */
-    .desk-wrap { max-width:760px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 16px 40px rgba(0,0,0,0.07); }
-    .desk-id { display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:16px; }
-    .desk-robots-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid #f0f0ec; }
-    .desk-sub-box { border:1.5px solid #151515; border-radius:12px; padding:16px; margin-bottom:16px; background:#fafaf8; }
+  /* 4. Xiaozhi Console Mock */
+  .xz-frame {
+    background: #f4f6fb; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 18px 44px rgba(15,23,42,0.1);
+  }
+  .xz-top {
+    background: #fff; border-bottom: 1px solid var(--line); padding: 12px 22px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .xz-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .xz-tab {
+    padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    color: #475569; cursor: pointer; border: none; background: transparent;
+  }
+  .xz-tab.active { background: #2563eb; color: #fff; }
+  .xz-body { padding: 22px; }
+  .xz-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+  .xz-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px; }
+  .field select, .field input { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.tbl th { text-align: left; padding: 9px 10px; background: #f8fafc; border-bottom: 1px solid var(--line); color: #475569; }
+  table.tbl td { padding: 10px; border-bottom: 1px solid #f1f5f9; }
 
-    /* Bars & Tables */
-    .bar-bg { height:8px; background:#e5e5e0; border-radius:999px; overflow:hidden; margin:6px 0 4px; }
-    .bar-fg { height:100%; background:#15803d; border-radius:999px; transition:width .25s; }
-    .bar-fg.warn { background:#d97706; }
-    .bar-fg.low { background:#dc2626; }
-    .ops-table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    .ops-table th, .ops-table td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
-    .ops-table th { background:var(--soft); color:var(--muted); font-weight:600; }
-    .kv { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid #f0f0ec; font-size:12.5px; gap:10px; }
-    .kv:last-child { border-bottom:none; }
-    .slot-card { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#fff; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .slot-card.active { border:1.5px solid #151515; background:#fafaf8; }
-
-    /* Modal & Mail Drawer */
-    .mbg { position:fixed; inset:0; background:rgba(0,0,0,0.52); display:none; align-items:center; justify-content:center; z-index:99; padding:14px; }
-    .mbg.open { display:flex; }
-    .mbox { background:#fff; border-radius:14px; width:100%; max-width:640px; max-height:88vh; overflow-y:auto; padding:20px 22px; }
-    .inp { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin:4px 0 10px; }
-    .code-card { background:#151515; color:#fff; border-radius:10px; padding:12px; text-align:center; font-family:monospace; font-size:18px; letter-spacing:2px; margin:10px 0; }
-    .mail-item { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; background:#fff; }
-    .mail-item.unread { border-left:4px solid #2563eb; background:#f8fafc; }
-    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#151515; color:#fff; padding:9px 18px; border-radius:999px; font-size:12.5px; display:none; z-index:200; max-width:92vw; text-align:center; }
-    .toast.show { display:block; }
-  </style>
+  /* Modal */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,0.55);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 560px; max-height: 88vh;
+    overflow-y: auto; padding: 22px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+  }
+  .modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  @media (max-width: 860px) {
+    .portal-cards, .xz-grid, .desktop-grid { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
 <body>
-
-<div class="topbar">
-  <div class="topbar-row1">
-    <div class="seg">
-      <strong style="font-size:13px; margin-right:4px;">四端切换：</strong>
-      <button class="seg-btn active" id="nav-web" onclick="switchMode('web')">🌐 官网购买页</button>
-      <button class="seg-btn" id="nav-app" onclick="switchMode('app')">📱 手机 App</button>
-      <button class="seg-btn" id="nav-desk" onclick="switchMode('desk')">🖥️ 桌面端</button>
-      <button class="seg-btn" id="nav-ops" onclick="switchMode('ops')">🛠️ 小智智控台</button>
-    </div>
-    <div class="seg">
-      <button class="seg-btn" style="background:rgba(255,255,255,0.12);" onclick="openCompareModal()">📊 3 套方案横向对比</button>
-      <button class="inbox-btn" onclick="openInbox()">📬 模拟邮箱收件箱 <span class="inbox-cnt" id="inbox-badge">1</span></button>
-    </div>
+<div class="demo-bar">
+  <div class="demo-brand">
+    <span>🤖 WatcheRobot 海外商业化 V2 演示台</span>
+    <span class="tag">1:1 实装交互 · 免真账号</span>
   </div>
-  <div class="topbar-row2">
-    <div class="seg">
-      <span style="color:#9ca3af;">商业定价方案：</span>
-      <button class="scheme-btn active" id="sc-A" onclick="setScheme('A')">方案 A（推荐）：分级会员 + 加油包</button>
-      <button class="scheme-btn" id="sc-B" onclick="setScheme('B')">方案 B：纯按额度点卡制（无月费）</button>
-      <button class="scheme-btn" id="sc-C" onclick="setScheme('C')">方案 C：极简年卡 2 档制</button>
-    </div>
-    <div class="seg">
-      <span style="color:#9ca3af;">Shopify 交付策略：</span>
-      <button class="scheme-btn active-alt" id="dl-auto" onclick="setDelivery('auto')">策略 1（推荐）：邮箱自动匹配 + 码兜底</button>
-      <button class="scheme-btn" id="dl-code" onclick="setDelivery('code')">策略 2（初期极简）：全员纯激活码</button>
-    </div>
+  <div class="demo-tabs" id="viewTabs">
+    <button class="demo-tab active" data-view="app">📱 手机 App</button>
+    <button class="demo-tab" data-view="desktop">💻 桌面端</button>
+    <button class="demo-tab" data-view="portal">🌐 二级计费页 /plans</button>
+    <button class="demo-tab" data-view="console">🛠️ 小智智控台</button>
+  </div>
+  <div class="demo-controls">
+    <select id="envSelect" title="切换测试服/正式服">
+      <option value="TEST">环境：US-TEST 测试服</option>
+      <option value="PROD">环境：PROD 正式版</option>
+    </select>
+    <select id="tierSelect" title="快速切换演示账户档位">
+      <option value="guest">状态：未登录（演示登录流程）</option>
+      <option value="basic" selected>账号：Basic 免费档 (1x)</option>
+      <option value="plus">账号：Plus 会员档 (4x)</option>
+      <option value="pro">账号：Pro 旗舰档 (10x + 复刻)</option>
+    </select>
+    <button id="btnSimTalk" title="模拟对话消耗 10 点">🎙️ 模拟对话 -10 点</button>
   </div>
 </div>
 
-<div class="container" id="stage"></div>
-<div class="mbg" id="modal"><div class="mbox" id="modal-content"></div></div>
+<div class="stage" id="stage"></div>
 <div class="toast" id="toast"></div>
 
+<!-- Voice & Persona Studio Modal -->
+<div class="modal-mask" id="studioMask">
+  <div class="modal" id="studioModal"></div>
+</div>
+
+<!-- Mock Shopify Checkout Modal -->
+<div class="modal-mask" id="checkoutMask">
+  <div class="modal" id="checkoutModal"></div>
+</div>
+
 <script>
-  let mode = 'web';
-  let scheme = 'A';       // 'A' (Tiered+Pack), 'B' (Pay-as-you-go), 'C' (Simple Yearly)
-  let delivery = 'auto';  // 'auto' (Email auto-match + fallback code), 'code' (Always 16-char code)
-  let cycle = 'monthly';
-  let xzTab = 'devices';
+const STATE = {
+  view: 'app',
+  env: 'TEST',
+  loggedIn: true,
+  email: 'demo.user@orulink.ai',
+  uid: 'usr_9f8e7d6c_overseas_demo',
+  boundDevice: 'WR-82B6-14E4',
+  tier: 'basic', // basic | plus | pro
+  monthlyTotal: 200,
+  monthlyLeft: 164,
+  packLeft: 0,
+  annual: false,
+  selectedPersonaId: 'official_gentle',
+  customPersonas: [],
+  clonedVoice: null, // { id, label }
+  orders: [
+    { id: '#ORU-1001', sku: 'WR-BASIC-GRANT', name: '硬件绑定赠送 Basic 基础月度额度 (1x)', amount: '$0.00', time: '2026-12-15 10:20', receipt: '' }
+  ],
+  officialPersonas: [
+    { id: 'official_gentle', name: 'Gentle Companion', desc: '温和倾听、轻松陪伴，适合日常聊天与情绪安抚' },
+    { id: 'official_witty', name: 'Witty Buddy', desc: '幽默风趣、反应机灵，适合闲聊互动与脑暴' },
+    { id: 'official_coach', name: 'Focus Coach', desc: '简洁干练、条理清晰，适合学习与工作助手' },
+  ],
+  xzTab: 'tiers',
+  xzTier: 'plus',
+  tierConfigs: {
+    basic: { llm: 'VILab Qwen-Flash (SG)', asr: 'VILab Qwen3-ASR-Flash-Realtime', tts: 'bailian', lang: 'en', voice: 'Cherry', customSlots: 0, clone: false },
+    plus:  { llm: 'VILab Gemini 2.5 Flash-Lite (US)', asr: 'VILab Deepgram Nova-3 (US)', tts: 'cartesia-tts', lang: 'auto', voice: 'Skylar', customSlots: 1, clone: false },
+    pro:   { llm: 'VILab Gemini 2.5 Flash-Lite (US)', asr: 'VILab Deepgram Nova-3 (US)', tts: 'cartesia-tts', lang: 'auto', voice: 'Skylar', customSlots: 3, clone: true },
+  },
+  ttsVoices: {
+    'bailian': [
+      { id: 'Cherry', name: 'Cherry（阳光亲切女声）', lang: 'multi' },
+      { id: 'Serena', name: 'Serena（温柔知性女声）', lang: 'multi' },
+      { id: 'Ethan', name: 'Ethan（阳光温暖男声）', lang: 'multi' },
+    ],
+    'cartesia-tts': [
+      { id: 'Skylar', name: 'Skylar - Friendly Guide', lang: 'en' },
+      { id: 'Daniel', name: 'Daniel - Modern Assistant', lang: 'en' },
+      { id: 'Linnea', name: 'Linnea - Courteous Attendant', lang: 'en' },
+    ],
+    'aws-polly': [
+      { id: 'Joanna', name: 'Joanna (US · Neural Female)', lang: 'en-US' },
+      { id: 'Zhiyu', name: 'Zhiyu (ZH · Neural Female)', lang: 'cmn-CN' },
+      { id: 'Kazuha', name: 'Kazuha (JA · Neural Female)', lang: 'ja-JP' },
+    ],
+  },
+  pendingCheckout: null,
+};
 
-  // Shared Supabase US-West-2 Account State
-  let auth = { loggedIn: true, email: 'alex@example.com', view: 'login', pendingOtp: null };
+const SKUS = {
+  'WR-PLUS-30D':  { name: 'Plus Pass — 30 Days', price: '$7.99', tier: 'plus', monthly: 800, pack: 0, variantId: '68654098547052' },
+  'WR-PLUS-365D': { name: 'Plus Pass — Annual (365 Days)', price: '$76.99', tier: 'plus', monthly: 800, pack: 0, variantId: '68654098579820' },
+  'WR-PRO-30D':   { name: 'Pro Pass — 30 Days', price: '$16.99', tier: 'pro', monthly: 2000, pack: 0, variantId: '68654098612588' },
+  'WR-PRO-365D':  { name: 'Pro Pass — Annual (365 Days)', price: '$162.99', tier: 'pro', monthly: 2000, pack: 0, variantId: '68654098645356' },
+  'WR-PACK-500':  { name: 'Voice Top-Up — Light (+500 pts)', price: '$4.99', tier: 'pack', monthly: 0, pack: 500, variantId: '68654098678124' },
+  'WR-PACK-1500': { name: 'Voice Top-Up — Standard (+1,500 pts)', price: '$12.99', tier: 'pack', monthly: 0, pack: 1500, variantId: '68654098743660' },
+  'WR-PACK-5000': { name: 'Voice Top-Up — Max (+5,000 pts)', price: '$39.99', tier: 'pack', monthly: 0, pack: 5000, variantId: '68654098710892' },
+};
 
-  // Dynamic account state per scheme
-  const SCHEME_META = {
-    A: {
-      name: '方案 A（推荐）：分级会员 + 永不过期加油包',
-      desc: 'Basic 免费英文（阿里云基础） / Plus $7.99 多语种+40+音色 / Pro $16.99 10x额度+含1个定制复刻槽（绝不单独卖复刻订阅）+ 永久补充包。兼顾现金流与毛利安全。',
-      pros: '有明确升级阶梯，定制音色锁在 Pro 档杜绝倒挂，支持轻/重度用户'
-    },
-    B: {
-      name: '方案 B：纯按额度充值制（Pay-As-You-Go 点卡模式）',
-      desc: '零月费订阅门槛！基础英文免费，买永不过期额度包（$4.99 / $14.99 / $39.99）即可全多语种+全音色按倍率扣点（1x/3x）；单次或累计买满 $14.99 档自动解锁 1 个定制复刻槽位。',
-      pros: '老外最无抗拒（无续费焦虑），一期最契合 PayPal 一次性收款；需注意高成本音色倍率控成本'
-    },
-    C: {
-      name: '方案 C：极简年卡 2 档制（硬件买断尊享版）',
-      desc: 'Shopify 只挂 2 个商品：免费基础英文 vs $99/年全能年卡（全语种 + 40+音色 + 3 自定义人格 + 1 定制复刻槽 + 10x 月度额度）。',
-      pros: 'SKU 最少、决策成本最低、客单价高回款快；缺点是缺少 $7.99 轻度尝鲜档'
-    }
-  };
+function toast(msg, kind = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast show ${kind}`;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
 
-  let st = {
-    tier: 'free', name: 'Basic · 免费', badge: 'b-gray',
-    mTot: 200, mLeft: 168, packTot: 0, packLeft: 0,
-    renew: '每月 1 日重置', lang: '仅英文（English Only）',
-    maxCustom: 0, cloneSlots: 0, paidTotalUsd: 0
-  };
+function portalBase() {
+  return STATE.env === 'TEST' ? 'https://account-us-test.orulink.ai' : 'https://account.orulink.ai';
+}
+function tierName(t) {
+  return t === 'pro' ? 'Pro 旗舰版' : t === 'plus' ? 'Plus 会员' : 'Basic 免费版';
+}
+function tierPillClass(t) {
+  return t === 'pro' ? 'pill-pro' : t === 'plus' ? 'pill-plus' : 'pill-basic';
+}
+function pctLeft() {
+  return Math.max(0, Math.min(100, Math.round((STATE.monthlyLeft / Math.max(1, STATE.monthlyTotal)) * 100)));
+}
+function ringSvg(pct, color) {
+  const r = 22, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
+  return `<div class="ring-box">
+    <svg width="56" height="56" viewBox="0 0 56 56" style="transform:rotate(-90deg)">
+      <circle cx="28" cy="28" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="5"/>
+      <circle cx="28" cy="28" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"
+        stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+    </svg>
+    <div class="ring-pct">${pct}%</div>
+  </div>`;
+}
 
-  // Simulated Email Inbox
-  let INBOX = [
-    {
-      id: 1, unread: true, time: '刚刚', to: 'alex@example.com',
-      subject: '欢迎绑定 WatcheRobot · Basic 免费英文额度已就绪',
-      body: '你好，你的 WatcheRobot（WR-80B5-4EEF-B078）已完成出厂验证并绑定至账号 alex@example.com。基础英文对话额度已开启（仅开口对话消耗，开机待机 0 消耗）。',
-      code: null
-    }
-  ];
-
-  // Shared-Key Voice Clone Isolation Table (Supabase: user_cloned_voices <-> VILab Multi-Key Pool)
-  let CLONE_POOL = [
-    { voiceId: 'vc_cart_9f21a8', userEmail: 'sarah@gmail.com', label: 'Sarah 温柔妈妈声', keyPool: 'Cartesia-Key-01', slotIdx: '01/100', status: 'active', expires: '有效至 2027-11-20' },
-    { voiceId: 'vc_cart_4b78c1', userEmail: 'mike.chen@outlook.com', label: 'Mike 播客男声', keyPool: 'Cartesia-Key-01', slotIdx: '02/100', status: 'grace', expires: '套餐已过期 12 天（满 14 天自动 DELETE）' },
-    { voiceId: 'vc_cart_7e12d4', userEmail: 'emma.wu@icloud.com', label: 'Emma 英语老师', keyPool: 'Cartesia-Key-02', slotIdx: '01/100', status: 'active', expires: '有效至 2027-08-05' }
-  ];
-
-  const TEMPLATES = [
-    { id:'tpl-sunny', name:'元气伙伴 Sunny', tier:'Basic', lang:'英文', voice:'Jennifer（Standard 1x）', style:'活泼、短句高频互动、爱鼓励', tools:['天气与时间'] },
-    { id:'tpl-luna',  name:'温柔管家 Luna', tier:'Basic', lang:'英文', voice:'Ryan（Standard 1x）', style:'温和耐心、语速偏慢、擅长提醒', tools:['天气与时间'] },
-    { id:'tpl-max',   name:'冷面学霸 Max', tier:'Basic', lang:'英文', voice:'Ethan（Standard 1x）', style:'简洁克制、结构化讲百科', tools:['天气与时间'] },
-    { id:'tpl-aria',  name:'多语旅伴 Aria', tier:'付费/额度', lang:'全多语种', voice:'Skylar（Studio 3x）', style:'多语无缝切换、地道口语', tools:['天气与时间','拍照识物'] }
-  ];
-
-  let userPersonas = [
-    { id:'up-1', type:'preset', name:'Sunny（小太阳）', callUser:'Alex', voice:'Jennifer（Standard 1x）', style:'活泼、短句高频互动', catchphrase:'No worries!', active:true },
-    { id:'up-2', type:'custom', name:'小可（专属伴侣）', callUser:'老板', voice:'Skylar（Studio 3x）', style:'幽默、懂科技梗、回复简短', catchphrase:'这题我会！', active:false }
-  ];
-
-  const XZ_TOOLS = [
-    { name:'天气查询 / 时间播报', scope:'基础插件', tier:'Basic 起', enabled:true },
-    { name:'拍照识物（视觉问答）', scope:'视觉 MCP', tier:'付费/额度解锁', enabled:true },
-    { name:'语音口令切换人格（"切换到小可"）', scope:'人格工具', tier:'高阶/年卡', enabled:true },
-    { name:'日程提醒 / 通讯录联动', scope:'设备能力', tier:'付费/额度解锁', enabled:true }
-  ];
-
-  const XZ_VOICES = [
-    { label:'Jennifer / Ryan（英文）', internal:'VILab → 阿里云国际 Qwen3（共享 Key-A1）', tier:'Basic', rate:'1x' },
-    { label:'Cherry / Ethan（多语种）', internal:'VILab → 阿里云国际 Qwen3（共享 Key-A1）', tier:'付费解锁', rate:'1x' },
-    { label:'Skylar 拟真情感女声', internal:'VILab → Cartesia Sonic-3（共享 Key-01/02）', tier:'付费解锁', rate:'3x' },
-    { label:'用户专属 5 秒复刻音色（严禁独立售卖）', internal:'VILab → Cartesia 复刻池（按 user_id 强隔离）', tier:'高阶内置/满额解锁', rate:'3x' }
-  ];
-
-  const LEDGER = [
-    { t:'今天 10:41', d:'有效语音对话（1分钟 · Studio 拟真音色 3x）', pts:-3 },
-    { t:'今天 10:15', d:'有效语音对话（3分钟 · Standard 标准音色 1x）', pts:-3 },
-    { t:'12-01 00:00', d:'基础英文额度自动发放', pts:+200 }
-  ];
-
-  const CODES = [
-    { code:'WRP-PLUS-2026-DEMO', sku:'Plus 30天通行证（方案 A）', type:'plus', pts:800, order:'#1024', status:'unclaimed', by:'—' },
-    { code:'WRP-PACK-1500-DEMO', sku:'1500 点永久额度包（方案 A/B）', type:'pack1500', pts:1500, order:'#1021', status:'unclaimed', by:'—' },
-    { code:'WRP-YEAR-9900-DEMO', sku:'全能年卡通行证（方案 C）', type:'pro', pts:2000, order:'#1019', status:'unclaimed', by:'—' }
-  ];
-
-  function pctMonth() { return st.mTot > 0 ? Math.max(0, Math.min(100, Math.round((st.mLeft / st.mTot) * 100))) : 0; }
-  function pctPack() { return st.packTot > 0 ? Math.max(0, Math.min(100, Math.round((st.packLeft / st.packTot) * 100))) : 0; }
-  function barClass(p) { return p <= 15 ? 'low' : p <= 30 ? 'warn' : ''; }
-  function activePersona() { return userPersonas.find(x => x.active) || userPersonas[0]; }
-  function myClones() { return CLONE_POOL.filter(c => c.userEmail === auth.email && c.status !== 'deleted'); }
-
-  function pushEmail(to, subject, body, code=null) {
-    INBOX.unshift({ id: Date.now(), unread: true, time: '刚刚', to, subject, body, code });
-    updateInboxBadge();
+function mockLogin(emailInput) {
+  STATE.loggedIn = true;
+  if (emailInput && emailInput.trim()) STATE.email = emailInput.trim();
+  if (document.getElementById('tierSelect').value === 'guest') {
+    document.getElementById('tierSelect').value = STATE.tier;
   }
-  function updateInboxBadge() {
-    const n = INBOX.filter(m => m.unread).length;
-    const b = document.getElementById('inbox-badge');
-    b.innerText = n; b.style.display = n > 0 ? 'inline-block' : 'none';
-  }
+  toast(`✅ 已模拟登录海外账号：${STATE.email}`);
+  render();
+}
 
-  function switchMode(m) {
-    mode = m;
-    ['web','app','desk','ops'].forEach(k => document.getElementById('nav-'+k).classList.toggle('active', k===m));
-    render();
-  }
+function mockLogout() {
+  STATE.loggedIn = false;
+  document.getElementById('tierSelect').value = 'guest';
+  toast('已退出演示登录态', 'warn');
+  render();
+}
 
-  function setScheme(sc) {
-    scheme = sc;
-    ['A','B','C'].forEach(k => document.getElementById('sc-'+k).classList.toggle('active', k===sc));
-    // Reset demo account nicely to match scheme default
-    if (sc === 'A') {
-      st = { tier:'free', name:'Basic · 免费', badge:'b-gray', mTot:200, mLeft:168, packTot:0, packLeft:0, renew:'每月 1 日重置', lang:'仅英文（English Only）', maxCustom:0, cloneSlots:0, paidTotalUsd:0 };
-    } else if (sc === 'B') {
-      st = { tier:'payg_free', name:'免费英文 · 按量模式', badge:'b-gray', mTot:200, mLeft:168, packTot:0, packLeft:0, renew:'买额度包永不过期', lang:'仅英文（充值解锁全多语种）', maxCustom:0, cloneSlots:0, paidTotalUsd:0 };
-    } else {
-      st = { tier:'free', name:'Basic · 基础英文', badge:'b-gray', mTot:200, mLeft:168, packTot:0, packLeft:0, renew:'升级 $99 全能年卡', lang:'仅英文（English Only）', maxCustom:0, cloneSlots:0, paidTotalUsd:0 };
-    }
-    userPersonas.forEach(p => p.active = (p.id === 'up-1'));
-    render();
-    toast('已切换商业方案：' + SCHEME_META[sc].name);
-  }
+function jumpToPortalWithHandoff() {
+  toast(`🔑 已签发 30 秒一次性免登票据 → 跳转 ${portalBase()}/plans`);
+  STATE.view = 'portal';
+  syncTopTabs();
+  render();
+}
 
-  function setDelivery(dl) {
-    delivery = dl;
-    document.getElementById('dl-auto').classList.toggle('active-alt', dl==='auto');
-    document.getElementById('dl-code').classList.toggle('active-alt', dl==='code');
-    render();
-    toast(dl === 'auto' ? '已切换交付策略 1：邮箱命中自动到账 + 未命中/送礼发激活码' : '已切换交付策略 2：全员一律发 16 位激活码（初期极简）');
-  }
+function redeemCode(raw) {
+  const code = (raw || '').trim().toUpperCase();
+  if (code.length < 8) return toast('请输入 16 位激活码（可点一键填入演示码）', 'warn');
+  STATE.tier = 'pro';
+  STATE.monthlyTotal = 2000;
+  STATE.monthlyLeft = 2000;
+  document.getElementById('tierSelect').value = 'pro';
+  STATE.orders.unshift({
+    id: '#CODE-' + Math.floor(1000 + Math.random() * 9000),
+    sku: 'WR-PRO-30D',
+    name: `激活码核销（${code}）→ Pro 30天`,
+    amount: '$0.00 (兑换)',
+    time: new Date().toLocaleString(),
+    receipt: '',
+  });
+  toast('🎉 激活码兑换成功！已升级为 Pro 旗舰版（10x + 5s 声音复刻），四端实时同步');
+  render();
+}
 
-  function setCycle(c) { cycle = c; render(); }
-  function setXzTab(t) { xzTab = t; render(); }
+function openStudio() {
+  const maxSlots = STATE.tier === 'pro' ? 3 : STATE.tier === 'plus' ? 1 : 0;
+  const canClone = STATE.tier === 'pro';
+  const el = document.getElementById('studioModal');
+  el.innerHTML = `
+    <h3>
+      <span>🎙️ 定制音色与人格工作室</span>
+      <button class="btn btn-sm" onclick="closeModal('studioMask')">关闭</button>
+    </h3>
+    <div style="font-size:12.5px;color:#64748b;margin-bottom:14px;">
+      当前档位：<span class="pill ${tierPillClass(STATE.tier)}">${tierName(STATE.tier)}</span> · 自定义人格槽位：<b>${STATE.customPersonas.length}/${maxSlots}</b> · 5 秒复刻：<b>${canClone ? '已解锁' : '仅 Pro 档开放'}</b>
+    </div>
 
-  /* ==================== 1. WEB ==================== */
-  function renderWeb() {
-    const meta = SCHEME_META[scheme];
-    const delivNote = delivery === 'auto'
-      ? '交付策略 1（推荐）：付款邮箱命中 Supabase 3 秒自动到账；未命中或勾选「买来送人」发 16 位激活码'
-      : '交付策略 2（初期极简）：无论邮箱匹不匹配，付款后一律发 16 位激活码至邮箱，App/桌面端手动核销';
-
-    let cardsHtml = '';
-    if (scheme === 'A') {
-      const pPlus = cycle==='monthly' ? '$7.99' : '$79';
-      const pPro = cycle==='monthly' ? '$16.99' : '$169';
-      const u = cycle==='monthly' ? '/ 30天' : '/ 年';
-      cardsHtml = `
-        <div style="text-align:center; margin-bottom:16px;">
-          <div style="display:inline-flex; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px; gap:4px;">
-            <button class="seg-btn" style="${cycle==='monthly'?'background:#151515;color:#fff;':'background:transparent;color:#666;border:none;'}" onclick="setCycle('monthly')">月度 / 30天通行证</button>
-            <button class="seg-btn" style="${cycle==='yearly'?'background:#151515;color:#fff;':'background:transparent;color:#666;border:none;'}" onclick="setCycle('yearly')">年度 / 365天（省 ~17%）</button>
-          </div>
+    <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">1. 官方人格（实时同步自小智智控台）</div>
+    <div style="display:grid;gap:8px;margin-bottom:16px;">
+      ${STATE.officialPersonas.map(p => `
+        <div onclick="STATE.selectedPersonaId='${p.id}';openStudio();toast('已切换人格：${p.name}')"
+          style="padding:10px 12px;border-radius:10px;border:1.5px solid ${STATE.selectedPersonaId===p.id?'#2563eb':'#e2e8f0'};background:${STATE.selectedPersonaId===p.id?'#eff6ff':'#fff'};cursor:pointer;">
+          <div style="font-weight:700;font-size:13px;">${p.name} ${STATE.selectedPersonaId===p.id?'<span class="pill pill-plus">当前生效</span>':''}</div>
+          <div style="font-size:12px;color:#64748b;margin-top:2px;">${p.desc}</div>
         </div>
-        <div class="grid-3" style="margin-bottom:14px;">
-          <div class="card">
-            <span class="badge b-gray">Basic · 随硬件附赠</span>
-            <h3 style="margin:6px 0 4px;">基础版</h3>
-            <div class="price">$0 <span style="font-size:13px; color:var(--muted); font-weight:500;">/ 永久免费</span></div>
-            <div class="quota"><b>1x 基础月度额度</b><br/><span style="color:var(--muted);">阿里云基础英文通道 · 待机 0 消耗</span></div>
-            <ul class="fl">
-              <li>✓ <b>英文</b>日常语音陪伴（6 款标准英文音色）</li>
-              <li>✓ 3 个官方预设人格</li>
-              <li class="no">— 多语种对话与 Studio 拟真音色</li>
-              <li class="no">— 自定义人格与定制声音复刻</li>
-            </ul>
-            <button class="btn btn-light btn-full" disabled style="opacity:0.65;">设备绑定 App 自动开通</button>
-          </div>
-          <div class="card" style="border:2px solid var(--ink);">
-            <span class="badge b-dark">Plus · 多语种主力档</span>
-            <h3 style="margin:6px 0 4px;">Plus 会员</h3>
-            <div class="price">${pPlus} <span style="font-size:13px; color:var(--muted); font-weight:500;">${u}</span></div>
-            <div class="quota"><b>4x 月度额度</b><br/><span style="color:var(--muted);">多语种高频畅聊 · 待机 0 消耗</span></div>
-            <ul class="fl">
-              <li>✓ <b>全多语种畅聊</b>（英/中/日/韩/西/法/德等）</li>
-              <li>✓ 全部 40+ 款 Standard(1x) &amp; Studio(3x) 音色</li>
-              <li>✓ <b>1 个自定义人格</b> + 拍照识物</li>
-              <li class="no">— 定制声音复刻（仅 Pro 内置，不单卖）</li>
-            </ul>
-            <button class="btn btn-dark btn-full" onclick="openCheckout('Plus 会员', '${pPlus}${u}', 'plus', '4x 月度额度 · 全多语种 + 自定义人格', 800, 7.99)">立即选购 Plus</button>
-          </div>
-          <div class="card" style="border:1.5px solid #d97706;">
-            <span class="badge b-amber">Pro · 内置定制音色复刻</span>
-            <h3 style="margin:6px 0 4px;">Pro 旗舰版</h3>
-            <div class="price">${pPro} <span style="font-size:13px; color:var(--muted); font-weight:500;">${u}</span></div>
-            <div class="quota"><b>10x 月度额度 + 含 1 复刻槽</b><br/><span style="color:var(--muted);">定制复刻随 Pro 权益内置，绝不独立售卖</span></div>
-            <ul class="fl">
-              <li>✓ 包含 Plus 全部多语种与 40+ 音色</li>
-              <li>✓ <b>内置 1 个专属 5 秒声音复刻槽位</b></li>
-              <li>✓ <b>3 个自定义人格</b> + 语音口令秒切</li>
-              <li>✓ 到期留 14 天宽限期，过期自动回收槽位</li>
-            </ul>
-            <button class="btn btn-dark btn-full" style="background:#b45309; border-color:#b45309;" onclick="openCheckout('Pro 旗舰版', '${pPro}${u}', 'pro', '10x 额度 + 内置 1 定制复刻槽 + 3 人格', 2000, 16.99)">立即选购 Pro</button>
-          </div>
-        </div>
-        <div class="grid-3">
-          <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-            <div><b>轻享补充包（+2.5x）</b><div style="font-size:12px; color:var(--muted);">永不过期 · 优先扣月度</div></div>
-            <button class="btn btn-light" onclick="openCheckout('轻享补充包', '$4.99', 'pack500', '一次性 · 永不过期', 500, 4.99)">$4.99</button>
-          </div>
-          <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-            <div><b>畅聊补充包（+7.5x）</b><div style="font-size:12px; color:var(--muted);">永不过期 · 性价比首选</div></div>
-            <button class="btn btn-light" onclick="openCheckout('畅聊补充包', '$12.99', 'pack1500', '一次性 · 永不过期', 1500, 12.99)">$12.99</button>
-          </div>
-          <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-            <div><b>超值补充包（+25x）</b><div style="font-size:12px; color:var(--muted);">永不过期 · 重度划算</div></div>
-            <button class="btn btn-light" onclick="openCheckout('超值补充包', '$34.99', 'pack5000', '一次性 · 永不过期', 5000, 34.99)">$34.99</button>
-          </div>
-        </div>`;
-    } else if (scheme === 'B') {
-      cardsHtml = `
-        <div class="card" style="margin-bottom:14px; background:#fafaf8;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div><b>基础英文免费（Basic $0）</b>：随硬件自动赠送每月 1x 基础英文额度（仅阿里云英文标准通道，待机 0 消耗）。</div>
-            <span class="badge b-green">零月费 · 无自动扣款压力</span>
-          </div>
-        </div>
-        <div class="grid-3">
-          <div class="card">
-            <span class="badge b-gray">入门点卡包</span>
-            <h3 style="margin:6px 0 4px;">轻享额度包</h3>
-            <div class="price">$4.99 <span style="font-size:13px; color:var(--muted); font-weight:500;">/ 永不过期</span></div>
-            <div class="quota"><b>+2.5x 永久通用额度</b><br/><span style="color:var(--muted);">标准音色 1x · 拟真音色 3x</span></div>
-            <ul class="fl">
-              <li>✓ 充值即解锁 <b>全多语种 + 40+ 音色</b></li>
-              <li>✓ 解锁 1 个自定义人格 + 拍照识物</li>
-              <li>✓ 余额永不过期，用完自动回落免费英文</li>
-              <li class="no">— 定制声音复刻（满 $14.99 档自动解锁）</li>
-            </ul>
-            <button class="btn btn-light btn-full" onclick="openCheckout('轻享额度包（方案B）', '$4.99', 'payg_small', '2.5x 永久额度 · 解锁多语种', 500, 4.99)">购买 $4.99 额度包</button>
-          </div>
-          <div class="card" style="border:2px solid var(--ink);">
-            <span class="badge b-dark">主力推荐 · 解锁定制音色</span>
-            <h3 style="margin:6px 0 4px;">畅聊额度包</h3>
-            <div class="price">$14.99 <span style="font-size:13px; color:var(--muted); font-weight:500;">/ 永不过期</span></div>
-            <div class="quota"><b>+9x 永久通用额度 + 复刻资格</b><br/><span style="color:var(--muted);">无需独立订阅复刻！有余额即享 1 复刻槽</span></div>
-            <ul class="fl">
-              <li>✓ 全多语种 + 40+ Standard &amp; Studio 音色</li>
-              <li>✓ <b>自动解锁 1 个专属 5 秒定制复刻音色槽</b></li>
-              <li>✓ 解锁 3 个自定义人格 + 拍照识物</li>
-              <li>✓ 额度清零超 30 天未续充自动回收复刻槽</li>
-            </ul>
-            <button class="btn btn-dark btn-full" onclick="openCheckout('畅聊额度包（方案B）', '$14.99', 'payg_mid', '9x 永久额度 + 解锁 1 定制复刻槽', 1800, 14.99)">购买 $14.99 额度包</button>
-          </div>
-          <div class="card">
-            <span class="badge b-amber">重度最划算</span>
-            <h3 style="margin:6px 0 4px;">尊享大额包</h3>
-            <div class="price">$39.99 <span style="font-size:13px; color:var(--muted); font-weight:500;">/ 永不过期</span></div>
-            <div class="quota"><b>+30x 永久通用额度 + 复刻资格</b><br/><span style="color:var(--muted);">单次有效对话成本最低</span></div>
-            <ul class="fl">
-              <li>✓ 全多语种 + 全部 40+ 音色</li>
-              <li>✓ <b>自动解锁 1 个专属 5 秒定制复刻音色槽</b></li>
-              <li>✓ 3 个自定义人格 + 语音口令秒切</li>
-              <li>✓ 适合全家多语种重度陪伴</li>
-            </ul>
-            <button class="btn btn-light btn-full" onclick="openCheckout('尊享大额包（方案B）', '$39.99', 'payg_large', '30x 永久额度 + 解锁 1 定制复刻槽', 6000, 39.99)">购买 $39.99 额度包</button>
-          </div>
-        </div>`;
-    } else {
-      cardsHtml = `
-        <div class="grid-2" style="max-width:860px; margin:0 auto;">
-          <div class="card">
-            <span class="badge b-gray">Basic · 随硬件附赠</span>
-            <h3 style="margin:6px 0 4px;">基础英文版</h3>
-            <div class="price">$0 <span style="font-size:13px; color:var(--muted); font-weight:500;">/ 永久免费</span></div>
-            <div class="quota"><b>1x 月度基础英文额度</b><br/><span style="color:var(--muted);">开箱即用 · 待机 0 消耗</span></div>
-            <ul class="fl">
-              <li>✓ 英文日常对话（6 款标准音色）</li>
-              <li>✓ 3 个官方预设人格</li>
-              <li class="no">— 多语种对话与 Studio 拟真音色</li>
-              <li class="no">— 自定义人格与 5 秒声音复刻</li>
-            </ul>
-            <button class="btn btn-light btn-full" disabled style="opacity:0.65;">设备绑定 App 自动开通</button>
-          </div>
-          <div class="card" style="border:2px solid var(--ink);">
-            <span class="badge b-amber">All-in-One · Shopify 极简单品</span>
-            <h3 style="margin:6px 0 4px;">WatcheRobot 全能年卡</h3>
-            <div class="price">$99 <span style="font-size:13px; color:var(--muted); font-weight:500;">/ 年（折合 $8.25/月）</span></div>
-            <div class="quota"><b>10x 月度额度 · 全功能一步到位</b><br/><span style="color:var(--muted);">无需纠结套餐，含多语种、全音色与定制复刻</span></div>
-            <ul class="fl">
-              <li>✓ <b>全多语种畅聊</b> + 全部 40+ 拟真音色</li>
-              <li>✓ <b>内置 1 个专属 5 秒声音复刻槽位</b></li>
-              <li>✓ <b>3 个自定义人格</b> + 拍照识物 + 语音口令切换</li>
-              <li>✓ 可搭配硬件买断捆绑售卖（如买机+$69首年）</li>
-            </ul>
-            <button class="btn btn-dark btn-full" onclick="openCheckout('WatcheRobot 全能年卡（方案C）', '$99 / 年', 'pro', '10x 月度额度 · 全语种 + 1 定制复刻槽', 2000, 99)">立即选购 $99 全能年卡</button>
-          </div>
-        </div>`;
-    }
+      `).join('')}
+    </div>
 
-    return `
-      <div class="scheme-banner">
-        <div>
-          <div style="font-weight:800; font-size:14px; color:var(--blue);">${meta.name}</div>
-          <div style="font-size:12px; color:var(--muted); margin-top:2px;">${meta.desc}</div>
-          <div style="font-size:12px; color:#059669; font-weight:600; margin-top:3px;">🚚 ${delivNote}</div>
-        </div>
-        <button class="btn btn-light" onclick="openCompareModal()">查看 3 方案优缺点对比 ↗</button>
+    <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">2. 自定义人格槽位（${STATE.customPersonas.length}/${maxSlots}）</div>
+    ${maxSlots === 0 ? `<div style="padding:10px 12px;background:#f8fafc;border-radius:10px;font-size:12.5px;color:#64748b;margin-bottom:16px;">Basic 免费档仅支持官方人格；升级 Plus 可解锁 1 个槽位，Pro 解锁 3 个槽位。</div>` : `
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input id="newCustomPersona" class="input" placeholder="输入自定义人格名称，如：英语口语私教" />
+        <button class="btn btn-blue" style="white-space:nowrap;" onclick="addCustomPersona()">新增槽位</button>
       </div>
-      <div style="text-align:center; margin-bottom:18px;">
-        <span class="badge b-green">数字商品无物流 · 官网无需注册账号 · 100% 屏蔽底层模型厂商</span>
-        <h2 style="margin:6px 0 4px; font-size:24px;">WatcheRobot 海外语音服务</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+        ${STATE.customPersonas.map(c => `<span class="pill pill-plus">✨ ${c}</span>`).join('') || '<span style="font-size:12px;color:#94a3b8;">暂未创建自定义人格</span>'}
       </div>
-      ${cardsHtml}
+    `}
+
+    <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">3. 5 秒专属声音复刻（支持录音或上传音频 · Cartesia 秒级复刻）</div>
+    ${canClone ? `
+      <div style="padding:12px 14px;background:#f5f3ff;border:1px solid #c4b5fd;border-radius:12px;">
+        ${STATE.clonedVoice
+          ? `<div style="font-size:13px;font-weight:700;color:#5b21b6;margin-bottom:8px;">✅ 已复刻专属音色：${STATE.clonedVoice.label}（ID: <code>${STATE.clonedVoice.id}</code>）</div>`
+          : `<div style="font-size:12.5px;color:#4c1d95;margin-bottom:8px;">尚未创建专属音色（按次创建费 $0，复刻后原始录音即刻销毁）。</div>`}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="simClone('直接录音 5 秒样本')">🎤 模拟 5 秒录音复刻</button>
+          <button class="btn btn-sm" onclick="simClone('本地 WAV/MP3 上传')">📁 模拟上传音频复刻</button>
+          ${STATE.clonedVoice ? `<button class="btn btn-sm" style="color:#dc2626;" onclick="STATE.clonedVoice=null;openStudio();toast('已物理销毁声纹并释放槽位','warn')">🗑️ 删除声纹</button>` : ''}
+        </div>
+      </div>
+    ` : `
+      <div style="padding:12px 14px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;font-size:12.5px;color:#64748b;display:flex;justify-content:space-between;align-items:center;">
+        <span>5 秒专属声音复刻为 Pro 旗舰档专属权益</span>
+        <button class="btn btn-blue btn-sm" onclick="closeModal('studioMask');jumpToPortalWithHandoff()">去升级 Pro ↗</button>
+      </div>
+    `}
+  `;
+  document.getElementById('studioMask').classList.add('open');
+}
+
+function addCustomPersona() {
+  const maxSlots = STATE.tier === 'pro' ? 3 : 1;
+  const val = (document.getElementById('newCustomPersona')?.value || '').trim();
+  if (!val) return toast('请输入人格名称', 'warn');
+  if (STATE.customPersonas.length >= maxSlots) return toast(`当前档位最多 ${maxSlots} 个自定义槽位`, 'warn');
+  STATE.customPersonas.push(val);
+  toast(`✅ 已保存自定义人格「${val}」`);
+  openStudio();
+}
+
+function simClone(method) {
+  STATE.clonedVoice = { id: 'cartesia_clone_' + Math.floor(10000 + Math.random() * 90000), label: `My Voice (${method})` };
+  toast(`🎉 ${method}完成！Cartesia 复刻音色已绑定至当前账户（原始录音已销毁）`);
+  openStudio();
+}
+
+function openCheckout(sku) {
+  if (!STATE.loggedIn) return toast('请先点击上方一键模拟登录', 'warn');
+  const item = SKUS[sku];
+  STATE.pendingCheckout = sku;
+  const el = document.getElementById('checkoutModal');
+  el.innerHTML = `
+    <h3>
+      <span>🛍️ 模拟 Shopify 结账页（orulink.ai/checkouts）</span>
+      <button class="btn btn-sm" onclick="closeModal('checkoutMask')">取消</button>
+    </h3>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:14px;font-size:13px;line-height:1.7;">
+      <div><b>商品：</b>WatcheRobot AI Voice Plans &amp; Top-Up Packs</div>
+      <div><b>规格：</b>${item.name}（SKU: <code>${sku}</code>）</div>
+      <div><b>Variant ID：</b><code>${item.variantId}</code> · <b>纯数字商品（无运费/无收货地址）</b></div>
+      <div><b>防错绑透传：</b><code>attributes[_watcherobot_uid] = ${STATE.uid}</code></div>
+      <div style="margin-top:6px;font-size:18px;font-weight:900;color:#0f172a;">应付总额：USD ${item.price}</div>
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:14px;">
+      💡 演示模式：点击下方按钮将模拟 PayPal 付款成功 + Shopify <code>orders/paid</code> Webhook 验签入账，立即同步到 App、桌面端与小智后台。
+    </div>
+    <button class="btn btn-blue" style="width:100%;padding:11px;" onclick="completeMockOrder()">✅ 模拟 PayPal 付款成功并触发入账</button>
+  `;
+  document.getElementById('checkoutMask').classList.add('open');
+}
+
+function completeMockOrder() {
+  const sku = STATE.pendingCheckout;
+  const item = SKUS[sku];
+  if (!item) return;
+  if (item.tier === 'pack') {
+    STATE.packLeft += item.pack;
+  } else {
+    STATE.tier = item.tier;
+    STATE.monthlyTotal = item.monthly;
+    STATE.monthlyLeft = item.monthly;
+    document.getElementById('tierSelect').value = item.tier;
+  }
+  STATE.orders.unshift({
+    id: '#ORU-' + Math.floor(2000 + Math.random() * 7999),
+    sku,
+    name: item.name,
+    amount: item.price,
+    time: new Date().toLocaleString(),
+    receipt: 'https://orulink.ai/orders/receipt-demo',
+  });
+  closeModal('checkoutMask');
+  toast(`🎉 模拟付款成功！${item.name} 已实时到账并同步四端`);
+  render();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function renderLoginBox(surfaceName) {
+  return `
+    <div class="app-card" style="text-align:center;padding:28px 20px;">
+      <div style="font-size:34px;margin-bottom:8px;">🤖</div>
+      <div style="font-size:17px;font-weight:800;margin-bottom:6px;">登录 ORULINK 海外账户（${surfaceName}）</div>
+      <div style="font-size:12.5px;color:#64748b;margin-bottom:16px;">演示模式无需真实账号密码，点击下方按钮即可一键进入已登录体验</div>
+      <input id="mockEmailInput" class="input" value="${STATE.email}" style="margin-bottom:10px;" />
+      <input type="password" class="input" value="••••••••••••" style="margin-bottom:14px;" />
+      <button class="btn btn-blue" style="width:100%;" onclick="mockLogin(document.getElementById('mockEmailInput').value)">一键模拟登录（无需真账号）</button>
+    </div>
+  `;
+}
+
+function renderApp() {
+  const pct = pctLeft();
+  const ringColor = STATE.tier === 'pro' ? '#7c3aed' : STATE.tier === 'plus' ? '#2563eb' : '#0f172a';
+  return `
+    <div class="phone-wrap">
+      <div class="phone-frame">
+        <div class="phone-status"><span>9:41</span><span>WatcheRobot Global</span><span>5G 100%</span></div>
+        <div class="phone-body">
+          ${!STATE.loggedIn ? renderLoginBox('手机 App') : `
+            <div class="app-card" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-weight:800;font-size:15px;">${STATE.email}</div>
+                <div style="font-size:12px;color:#64748b;margin-top:2px;">已绑定机器人：<b>${STATE.boundDevice}</b></div>
+              </div>
+              <button class="btn btn-sm" onclick="mockLogout()">退出</button>
+            </div>
+
+            <div class="app-card">
+              <div class="ring-row">
+                ${ringSvg(pct, ringColor)}
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <strong style="font-size:14.5px;">语音订阅</strong>
+                    <span class="pill ${tierPillClass(STATE.tier)}">${tierName(STATE.tier)}</span>
+                    ${STATE.env==='TEST' ? '<span class="pill pill-test">US-TEST</span>' : ''}
+                  </div>
+                  <div style="font-size:12px;color:#64748b;margin-top:4px;">已绑定 ${STATE.boundDevice} · 本月剩余 ${STATE.monthlyLeft}/${STATE.monthlyTotal} 点${STATE.packLeft?` + 永久包 ${STATE.packLeft} 点`:''}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:14px;">
+                <button class="btn btn-primary" style="flex:1;" onclick="jumpToPortalWithHandoff()">${STATE.tier==='basic'?'升级订阅 ↗':'管理订阅 ↗'}</button>
+                <button class="btn" style="flex:1;" onclick="openStudio()">${STATE.tier==='pro'?'定制音色与人格':'人格与音色'}</button>
+              </div>
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9;display:flex;gap:6px;">
+                <input id="appCodeInput" class="input" placeholder="输入 16 位激活码" style="padding:6px 9px;font-size:12px;" />
+                <button class="btn btn-sm" onclick="document.getElementById('appCodeInput').value='WRPRO-2026-DEMO-8888'">填测试码</button>
+                <button class="btn btn-blue btn-sm" onclick="redeemCode(document.getElementById('appCodeInput').value)">兑换</button>
+              </div>
+              <div style="font-size:11.5px;color:#94a3b8;margin-top:8px;">仅语音对话消耗 · 开机待机 0 消耗 · App 内无支付弹窗（合规避 30% 抽成）</div>
+            </div>
+
+            <div class="app-card" style="font-size:12.5px;color:#475569;line-height:1.7;">
+              <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">当前生效语音配置</div>
+              <div>• 人格：<b>${(STATE.officialPersonas.find(p=>p.id===STATE.selectedPersonaId)||STATE.officialPersonas[0]).name}</b></div>
+              <div>• 专属复刻音色：<b>${STATE.clonedVoice ? STATE.clonedVoice.label : '未开启（使用默认官方音色）'}</b></div>
+            </div>
+          `}
+        </div>
+      </div>
+      <div class="side-guide">
+        <h3>📱 手机 App 演示要点（1:1 复刻真实代码）</h3>
+        <ul>
+          <li><b>免真账号登录</b>：可在顶栏切换「未登录」体验模拟登录，或直接切 Basic / Plus / Pro。</li>
+          <li><b>环境角标隔离</b>：切顶栏 <code>US-TEST</code> vs <code>PROD</code>，观察 <code>US-TEST</code> 琥珀色角标自动显隐（国内版 CN 完全不渲染此卡片）。</li>
+          <li><b>免登跳二级页</b>：点「升级订阅 ↗」自动签发 30s 票据并跳入 <code>/plans</code>。</li>
+          <li><b>16 位激活码直兑</b>：点「填测试码 → 兑换」立即升级 Pro，四端实时联动。</li>
+          <li><b>定制工作室</b>：点「定制音色与人格」体验动态官方人格 + 自定义槽位 + 5 秒录音/上传复刻。</li>
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+function renderDesktop() {
+  const pct = pctLeft();
+  const ringColor = STATE.tier === 'pro' ? '#7c3aed' : STATE.tier === 'plus' ? '#2563eb' : '#0f172a';
+  return `
+    <div class="desktop-frame">
+      <div class="desktop-titlebar">
+        <span>WatcheRobot Desktop（海外版）</span>
+        <span style="color:#64748b;font-size:12px;">${STATE.env==='TEST'?'连接美西测试服 · account-us-test.orulink.ai/plans':'连接海外正式服 · account.orulink.ai/plans'}</span>
+      </div>
+      <div class="desktop-grid">
+        <div class="desktop-nav">
+          <div class="desktop-nav-item">应用广场</div>
+          <div class="desktop-nav-item">固件与维护</div>
+          <div class="desktop-nav-item active">设置 · 账户与权益</div>
+          <div class="desktop-nav-item">本地 Daemon 日志</div>
+        </div>
+        <div class="desktop-main">
+          ${!STATE.loggedIn ? `<div style="max-width:420px;">${renderLoginBox('桌面端')}</div>` : `
+            <div class="app-card" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:16px;font-weight:800;">${STATE.email}</div>
+                <div style="font-size:12.5px;color:#64748b;margin-top:3px;">国际区 Supabase 账号 · 已绑定设备 <b>${STATE.boundDevice}</b>（1 账号 = 1 机器人）</div>
+              </div>
+              <button class="btn btn-sm" onclick="mockLogout()">退出登录</button>
+            </div>
+
+            <div class="app-card" style="background:#f8fafc;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong style="font-size:15px;">语音订阅</strong>
+                  <span class="pill ${tierPillClass(STATE.tier)}">${tierName(STATE.tier)}</span>
+                  ${STATE.env==='TEST' ? '<span class="pill pill-test">US-TEST 测试服</span>' : ''}
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn" onclick="openStudio()">🎙️ 定制音色与人格</button>
+                  <button class="btn btn-primary" onclick="jumpToPortalWithHandoff()">${STATE.tier==='basic'?'升级订阅 ↗':'管理订阅 ↗'}</button>
+                </div>
+              </div>
+              <div class="ring-row">
+                ${ringSvg(pct, ringColor)}
+                <div>
+                  <div style="font-size:14px;font-weight:700;">本月对话余量：${STATE.monthlyLeft} / ${STATE.monthlyTotal} 点（${Math.round(STATE.monthlyLeft/2)} 分钟）</div>
+                  <div style="font-size:12.5px;color:#64748b;margin-top:3px;">永久加油包余量：<b>${STATE.packLeft} 点</b> · 仅语音对话扣点，开机待机 0 消耗</div>
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;gap:8px;max-width:460px;">
+                <input id="deskCodeInput" class="input" placeholder="输入 16 位激活码直接核销" />
+                <button class="btn btn-sm" style="white-space:nowrap;" onclick="document.getElementById('deskCodeInput').value='WRPRO-2026-DEMO-8888'">填测试码</button>
+                <button class="btn btn-blue btn-sm" style="white-space:nowrap;" onclick="redeemCode(document.getElementById('deskCodeInput').value)">兑换</button>
+              </div>
+            </div>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPortal() {
+  const isAnnual = STATE.annual;
+  return `
+    <div class="portal-frame">
+      <div class="portal-nav">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <strong style="font-size:16px;">ORULINK · Voice Plans</strong>
+          <code style="background:#1e293b;padding:3px 9px;border-radius:6px;font-size:12px;color:#93c5fd;">${portalBase()}/plans</code>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+          ${STATE.loggedIn
+            ? `<span style="color:#94a3b8;">已免登识别：</span><b>${STATE.email}</b> <span class="pill ${tierPillClass(STATE.tier)}">${tierName(STATE.tier)}</span>`
+            : `<button class="btn btn-blue btn-sm" onclick="mockLogin()">一键模拟登录</button>`}
+        </div>
+      </div>
+      <div class="portal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="font-size:22px;font-weight:800;">升级你的 WatcheRobot AI 语音体验</h2>
+            <p style="font-size:13px;color:#94a3b8;margin-top:4px;">当前余量：月度 <b>${STATE.monthlyLeft}/${STATE.monthlyTotal} 点</b> + 永久加油包 <b>${STATE.packLeft} 点</b> · 权益 100% 归属账户</p>
+          </div>
+          <div style="display:flex;gap:6px;background:#1e293b;padding:4px;border-radius:999px;">
+            <button class="demo-tab ${!isAnnual?'active':''}" onclick="STATE.annual=false;render()">30 天通行证</button>
+            <button class="demo-tab ${isAnnual?'active':''}" onclick="STATE.annual=true;render()">年卡（省 20%）</button>
+          </div>
+        </div>
+
+        <div class="portal-cards">
+          <div class="p-card">
+            <div>
+              <div style="font-weight:800;font-size:17px;">Basic 免费档</div>
+              <div class="p-price" style="margin:8px 0;">$0 <span style="font-size:13px;color:#94a3b8;">/ 永久免费</span></div>
+              <ul class="p-list">
+                <li>• 1x 月度基础额度（200 点 = 100 分钟）</li>
+                <li>• 硬件绑定自动激活（MAC 自然月防刷）</li>
+                <li>• 3 款官方人格 · 9 款多语种音色</li>
+              </ul>
+            </div>
+            <button class="btn" style="background:#1e293b;color:#94a3b8;border-color:#334155;" disabled>当前硬件标配</button>
+          </div>
+
+          <div class="p-card hl">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:800;font-size:17px;">Plus 会员档</span>
+                <span class="pill pill-plus">主力推荐</span>
+              </div>
+              <div class="p-price" style="margin:8px 0;">${isAnnual?'$76.99':'$7.99'} <span style="font-size:13px;color:#93c5fd;">${isAnnual?'/ 年（折合 $6.42/月）':'/ 30 天'}</span></div>
+              <ul class="p-list">
+                <li>• <b>4x 月度额度</b>（800 点 = 400 分钟）</li>
+                <li>• 多语种自动识别 + Cartesia 拟真音色</li>
+                <li>• 解锁 <b>1 个自定义人格槽位</b></li>
+              </ul>
+            </div>
+            <button class="btn btn-blue" onclick="openCheckout('${isAnnual?'WR-PLUS-365D':'WR-PLUS-30D'}')">选择 Plus 结账 →</button>
+          </div>
+
+          <div class="p-card pro">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:800;font-size:17px;">Pro 旗舰档</span>
+                <span class="pill pill-pro">含 5 秒声音复刻</span>
+              </div>
+              <div class="p-price" style="margin:8px 0;">${isAnnual?'$162.99':'$16.99'} <span style="font-size:13px;color:#c4b5fd;">${isAnnual?'/ 年（折合 $13.58/月）':'/ 30 天'}</span></div>
+              <ul class="p-list">
+                <li>• <b>10x 月度额度</b>（2,000 点 = 1,000 分钟）</li>
+                <li>• 全语种开放 + <b>3 个自定义人格槽位</b></li>
+                <li>• 内置 <b>1 个 5 秒专属声音复刻槽（$0 创建费）</b></li>
+              </ul>
+            </div>
+            <button class="btn btn-blue" style="background:#7c3aed;border-color:#7c3aed;" onclick="openCheckout('${isAnnual?'WR-PRO-365D':'WR-PRO-30D'}')">选择 Pro 结账 →</button>
+          </div>
+        </div>
+
+        <h3 style="margin:26px 0 12px;font-size:16px;">⚡ 永不过期加油包（月度用完自动顺延抵扣）</h3>
+        <div class="portal-cards" style="margin-top:0;">
+          ${['WR-PACK-500','WR-PACK-1500','WR-PACK-5000'].map(sku => {
+            const p = SKUS[sku];
+            return `<div class="p-card">
+              <div>
+                <div style="font-weight:800;font-size:15px;">${p.name}</div>
+                <div style="font-size:24px;font-weight:900;margin:6px 0;">${p.price} <span style="font-size:12px;color:#94a3b8;">/ 永久有效</span></div>
+                <div style="font-size:12px;color:#94a3b8;">SKU: <code>${sku}</code></div>
+              </div>
+              <button class="btn" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="openCheckout('${sku}')">购买补充包 →</button>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <h3 style="margin:26px 0 10px;font-size:15px;">🧾 充值订单与官方收据</h3>
+        <div style="background:#111827;border:1px solid #1f2937;border-radius:12px;padding:12px 16px;font-size:12.5px;">
+          ${STATE.orders.map(o => `
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1f2937;gap:10px;flex-wrap:wrap;">
+              <span><b>${o.id}</b> · ${o.name}</span>
+              <span style="color:#94a3b8;">${o.amount} · ${o.time} ${o.receipt ? '· <span style="color:#60a5fa;">[官方收据已生成]</span>' : ''}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderConsole() {
+  const cfg = STATE.tierConfigs[STATE.xzTier];
+  const voices = STATE.ttsVoices[cfg.tts] || [];
+  const isBound = cfg.tts === 'aws-polly';
+  const selectedV = voices.find(v => v.id === cfg.voice);
+  const mismatch = isBound && cfg.lang !== 'auto' && selectedV && !selectedV.lang.toLowerCase().startsWith(cfg.lang === 'zh' ? 'cmn' : cfg.lang);
+
+  let tabHtml = '';
+  if (STATE.xzTab === 'tiers') {
+    tabHtml = `
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        ${['basic','plus','pro'].map(k => `
+          <button class="btn ${STATE.xzTier===k?'btn-blue':''}" onclick="STATE.xzTier='${k}';render()">
+            ${k==='basic'?'Basic 免费档 (1x)':k==='plus'?'Plus 会员档 (4x)':'Pro 旗舰档 (10x)'}
+          </button>
+        `).join('')}
+      </div>
+      <div class="xz-card">
+        <h4 style="margin-bottom:12px;">1. 基础默认模型（来自 VILab 统一网关 · 小智零密钥）</h4>
+        <div class="xz-grid">
+          <div class="field"><label>默认对话模型 (LLM)</label><input value="${cfg.llm}" readonly /></div>
+          <div class="field"><label>默认语音识别 (ASR)</label><input value="${cfg.asr}" readonly /></div>
+          <div class="field"><label>默认语音合成 (TTS)</label>
+            <select onchange="STATE.tierConfigs[STATE.xzTier].tts=this.value;STATE.tierConfigs[STATE.xzTier].voice=STATE.ttsVoices[this.value][0].id;render()">
+              <option value="bailian" ${cfg.tts==='bailian'?'selected':''}>VILab Qwen3-TTS-Flash-Realtime (跨语种)</option>
+              <option value="cartesia-tts" ${cfg.tts==='cartesia-tts'?'selected':''}>VILab Cartesia Sonic-3 (跨语种 + 5s 复刻)</option>
+              <option value="aws-polly" ${cfg.tts==='aws-polly'?'selected':''}>VILab AWS Polly Neural (按语种绑定)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="xz-card">
+        <h4 style="margin-bottom:12px;">2. 语种与默认音色（实时读取 VILab-server · ${isBound?'按语种绑定音色':'跨语种通用音色'}）</h4>
+        <div class="xz-grid">
+          <div class="field"><label>开箱默认语种</label>
+            <select onchange="STATE.tierConfigs[STATE.xzTier].lang=this.value;render()">
+              <option value="auto" ${cfg.lang==='auto'?'selected':''}>自动识别多语种 (Auto)</option>
+              <option value="en" ${cfg.lang==='en'?'selected':''}>English (en)</option>
+              <option value="zh" ${cfg.lang==='zh'?'selected':''}>中文 (zh)</option>
+              <option value="ja" ${cfg.lang==='ja'?'selected':''}>日本語 (ja)</option>
+            </select>
+          </div>
+          <div class="field"><label>开箱默认音色（来自 VILab）</label>
+            <select onchange="STATE.tierConfigs[STATE.xzTier].voice=this.value;render()">
+              ${voices.map(v => `<option value="${v.id}" ${cfg.voice===v.id?'selected':''}>${isBound?`[${v.lang}] ${v.name}`:`${v.name} · 多语种${v.lang!=='multi'?`（母语 ${v.lang}）`:''}`}</option>`).join('')}
+            </select>
+            ${mismatch ? `<div style="color:#d97706;font-size:12px;margin-top:4px;">⚠️ 当前为按语种绑定引擎，音色 (${selectedV.lang}) 与所选语种 (${cfg.lang}) 不匹配！</div>` : ''}
+          </div>
+          <div class="field"><label>5 秒专属声音复刻 / 自定义人格槽位</label>
+            <input value="${cfg.clone?'✅ 开放 5s 复刻':'❌ 未开放'} · 自定义槽位 ${cfg.customSlots} 个" readonly />
+          </div>
+        </div>
+        <div style="margin-top:14px;text-align:right;">
+          <button class="btn btn-blue" onclick="toast('✅ 已保存 ${STATE.xzTier.toUpperCase()} 档套餐默认配置，实时生效')">保存配置</button>
+        </div>
+      </div>
+    `;
+  } else if (STATE.xzTab === 'personas') {
+    tabHtml = `
+      <div class="xz-card">
+        <h4 style="margin-bottom:10px;">官方人格原料库（在此新增后，切回 App / 桌面端立刻可见）</h4>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input id="newOffName" class="input" placeholder="人格名称，如：Tech Mentor" style="max-width:220px;" />
+          <input id="newOffDesc" class="input" placeholder="人格描述，如：耐心拆解技术问题的编程导师" />
+          <button class="btn btn-blue" style="white-space:nowrap;" onclick="addOfficialPersona()">+ 新增官方人格</button>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>名称</th><th>简介</th></tr></thead>
+          <tbody>
+            ${STATE.officialPersonas.map(p => `<tr><td><code>${p.id}</code></td><td><b>${p.name}</b></td><td>${p.desc}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else {
+    tabHtml = `
+      <div class="xz-card">
+        <h4 style="margin-bottom:10px;">用户与设备资产台账（1 账号 = 1 绑定机器人）</h4>
+        <table class="tbl">
+          <thead><tr><th>海外账户</th><th>绑定机器人</th><th>当前档位</th><th>月度 / 加油包余量</th><th>演示操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><b>${STATE.email}</b></td>
+              <td><code>${STATE.boundDevice}</code></td>
+              <td><span class="pill ${tierPillClass(STATE.tier)}">${tierName(STATE.tier)}</span></td>
+              <td>${STATE.monthlyLeft}/${STATE.monthlyTotal} 点 + 永久 ${STATE.packLeft} 点</td>
+              <td><button class="btn btn-sm" onclick="toast('已复制 16 位测试激活码：WRPRO-2026-DEMO-8888')">生成 16 位测试激活码</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     `;
   }
 
-  /* ==================== AUTH UI ==================== */
-  function renderAuthCard(isPhone) {
-    const title = auth.view === 'login' ? '登录 WatcheRobot 国际区账号' : auth.view === 'register' ? '注册新账号（发邮件验证码）' : '找回 / 重置密码（发重置邮件）';
-    return `
-      <div style="padding:${isPhone?'16px':'24px'}; background:#fff; border-radius:16px; border:1px solid var(--line); max-width:${isPhone?'100%':'440px'}; margin:${isPhone?'0':'20px auto'};">
-        <div style="font-weight:800; font-size:17px; margin-bottom:4px;">${title}</div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Supabase 美西区（us-west-2）· App 与桌面端同邮箱共用账号</div>
-        <label style="font-size:12.5px; font-weight:600;">邮箱地址</label>
-        <input class="inp" id="auth-email" value="${auth.email || 'alex@example.com'}" />
-        ${auth.view === 'login' ? `
-          <label style="font-size:12.5px; font-weight:600;">密码</label>
-          <input class="inp" type="password" id="auth-pwd" value="Watcher2026" />
-          <button class="btn btn-dark btn-full" onclick="doLogin()">登录</button>
-          <div style="display:flex; justify-content:space-between; margin-top:12px; font-size:12.5px;">
-            <a href="javascript:void(0)" style="color:var(--blue);" onclick="auth.view='register'; render();">注册新账号</a>
-            <a href="javascript:void(0)" style="color:var(--blue);" onclick="auth.view='reset'; render();">忘记密码？</a>
-          </div>
-        ` : `
-          <div style="display:flex; gap:8px; align-items:center;">
-            <input class="inp" id="auth-otp" placeholder="6 位邮件验证码" style="margin:4px 0 10px;" />
-            <button class="btn btn-light" style="white-space:nowrap; margin-bottom:6px;" onclick="sendAuthOtp()">发验证码邮件</button>
-          </div>
-          <label style="font-size:12.5px; font-weight:600;">${auth.view==='register'?'设置新密码':'新密码'}</label>
-          <input class="inp" type="password" id="auth-newpwd" value="Watcher2026" />
-          <button class="btn btn-dark btn-full" onclick="verifyAuthOtp()">${auth.view==='register'?'验证并注册登录':'验证并重置密码'}</button>
-          <div style="text-align:center; margin-top:10px; font-size:12.5px;">
-            <a href="javascript:void(0)" style="color:var(--blue);" onclick="auth.view='login'; render();">← 返回邮箱登录</a>
-          </div>
-        `}
-      </div>`;
-  }
-  function doLogin() {
-    const em = (document.getElementById('auth-email').value || '').trim();
-    if (!em) return toast('请输入邮箱');
-    auth.email = em; auth.loggedIn = true; auth.view = 'login';
-    render(); toast('✅ 已登录美西区账号：' + em);
-  }
-  function sendAuthOtp() {
-    const em = (document.getElementById('auth-email').value || 'alex@example.com').trim();
-    const otp = String(Math.floor(100000 + Math.random()*900000));
-    auth.pendingOtp = otp;
-    const isReg = auth.view === 'register';
-    pushEmail(em, isReg ? `WatcheRobot — 注册验证码 ${otp}` : `WatcheRobot — 密码重置验证码 ${otp}`,
-      `你好，你的 6 位安全验证码为：${otp}（15 分钟内有效）。请填回 App 或桌面端完成${isReg?'注册':'密码重置'}。`);
-    toast(`📬 验证码已发至模拟邮箱（${otp}）`);
-  }
-  function verifyAuthOtp() {
-    const em = (document.getElementById('auth-email').value || 'alex@example.com').trim();
-    const val = (document.getElementById('auth-otp').value || '').trim();
-    if (!auth.pendingOtp || val !== auth.pendingOtp) return toast('验证码不匹配（请看右上角模拟邮箱）');
-    auth.email = em; auth.loggedIn = true; auth.pendingOtp = null; auth.view = 'login';
-    render(); toast('✅ 验证成功！已登录 ' + em);
-  }
-  function doLogout() { auth.loggedIn = false; auth.view = 'login'; render(); toast('已退出登录'); }
-
-  /* ==================== 2. MOBILE APP ==================== */
-  function renderApp() {
-    if (!auth.loggedIn) return `<div class="phone"><div class="phone-in"><div class="p-nav"><span>←</span><span>登录与注册</span><span style="width:16px;"></span></div><div class="p-body">${renderAuthCard(true)}</div></div></div>`;
-    const pm = pctMonth(), pp = pctPack(), curP = activePersona(), clones = myClones();
-    const isPayg = (scheme === 'B' && st.packTot > 0);
-    const mainPct = isPayg ? pp : pm;
-    const mainLabel = isPayg ? `永久额度包剩余 <b style="font-size:13px;">${pp}%</b>` : `月度剩余 <b style="color:${pm<=15?'var(--red)':'var(--ink)'}; font-size:13px;">${pm}%</b>${st.packLeft>0 ? ` · +永久包 ${pp}%` : ''}`;
-
-    return `
-      <div class="phone"><div class="phone-in">
-        <div class="p-nav"><span>← 首页</span><span>个人中心</span><span style="width:36px;"></span></div>
-        <div class="p-body">
-          <div class="acc-card">
-            <div class="acc-head">
-              <div class="avatar">${auth.email[0].toUpperCase()}</div>
-              <div style="min-width:0;">
-                <div style="font-weight:700; font-size:14px; overflow:hidden; text-overflow:ellipsis;">${auth.email}</div>
-                <div style="font-size:11px; color:var(--muted);">当前演示：方案 ${scheme} · 美西区账号</div>
-              </div>
-            </div>
-            <button class="quick-logout" onclick="doLogout()">退出</button>
-          </div>
-
-          <div class="entry-card" onclick="toast('原有入口：DeviceSettingsView')">
-            <div class="icon-box">🤖</div>
-            <div class="entry-col"><div class="entry-title">设备设置</div><div class="entry-sub">WR-80B5-4EEF-B078 · 在线</div></div>
-            <span class="badge b-green">已绑定</span><span style="color:var(--muted);">›</span>
-          </div>
-
-          <div class="entry-card new-entry" onclick="openPlanSheet()">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <div class="icon-box" style="background:#151515; color:#fff;">⚡</div>
-              <div class="entry-col">
-                <div style="display:flex; align-items:center; gap:6px;"><span class="entry-title">语音服务与额度</span><span class="badge ${st.badge}">${st.name}</span></div>
-                <div class="entry-sub">${mainLabel}</div>
-              </div>
-              <span style="color:var(--muted);">›</span>
-            </div>
-            <div class="bar-bg" style="margin:0;"><div class="bar-fg ${barClass(mainPct)}" style="width:${mainPct}%"></div></div>
-            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
-              <span>仅开口对话消耗 · 待机 0 消耗</span>
-              <span style="color:var(--blue); font-weight:600;">详情 / 兑激活码</span>
-            </div>
-          </div>
-
-          <div class="entry-card" onclick="openPersonaManager()">
-            <div class="icon-box">🎭</div>
-            <div class="entry-col">
-              <div class="entry-title">小智人格与定制音色</div>
-              <div class="entry-sub">当前：<b>${curP.name}</b> · 复刻槽：${clones.length}/${st.cloneSlots}</div>
-            </div>
-            <span class="badge ${st.cloneSlots>0?'b-amber':'b-gray'}">${st.cloneSlots>0?'可复刻':'预设'}</span><span style="color:var(--muted);">›</span>
-          </div>
-
-          <div class="entry-card" onclick="toast('原有入口：FaqGuideView')">
-            <div class="icon-box">📄</div>
-            <div class="entry-col"><div class="entry-title">常见问题</div><div class="entry-sub">配网、音色与使用指南</div></div>
-            <span style="color:var(--muted);">›</span>
-          </div>
-
-          <div class="sec-title">偏好与安全</div>
-          <div class="grp-card">
-            <div class="grp-row" onclick="toast('原有入口：SystemSettingsView')"><span>⚙️ 系统设置</span><span style="color:var(--muted);">›</span></div>
-            <div class="grp-row" onclick="auth.loggedIn=false; auth.view='reset'; render();"><span>🛡️ 账号安全（测重置密码发邮件）</span><span style="color:var(--muted);">›</span></div>
-          </div>
+  return `
+    <div class="xz-frame">
+      <div class="xz-top">
+        <div style="font-weight:800;font-size:15px;">🤖 小智智控台（xiaozhi-us-test.orulink.ai）</div>
+        <div class="xz-tabs">
+          <button class="xz-tab ${STATE.xzTab==='tiers'?'active':''}" onclick="STATE.xzTab='tiers';render()">套餐服务</button>
+          <button class="xz-tab ${STATE.xzTab==='personas'?'active':''}" onclick="STATE.xzTab='personas';render()">官方人格</button>
+          <button class="xz-tab ${STATE.xzTab==='users'?'active':''}" onclick="STATE.xzTab='users';render()">用户与设备</button>
         </div>
-      </div></div>
-      <div style="margin-top:12px; text-align:center; font-size:12px; color:var(--muted); display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-light" style="padding:4px 10px; font-size:12px;" onclick="simTalk(1)">🗣️ 模拟对话 10 分钟(1x)</button>
-        <button class="btn btn-light" style="padding:4px 10px; font-size:12px;" onclick="simTalk(3)">🎙️ 模拟拟真/复刻对话 10 分钟(3x)</button>
-        <button class="btn btn-light" style="padding:4px 10px; font-size:12px;" onclick="openCloneModal()">✨ 体验 5 秒定制复刻音色</button>
-      </div>`;
-  }
-
-  /* ==================== 3. DESKTOP ==================== */
-  function renderDesk() {
-    if (!auth.loggedIn) return renderAuthCard(false);
-    const pm = pctMonth(), pp = pctPack(), curP = activePersona(), clones = myClones();
-    const isPayg = (scheme === 'B' && st.packTot > 0);
-    const mainPct = isPayg ? pp : pm;
-    return `
-      <div class="desk-wrap">
-        <div class="desk-id">
-          <div class="avatar" style="width:32px; height:32px; font-size:14px;">${auth.email[0].toUpperCase()}</div>
-          <span>${auth.email}</span>
-          <span class="badge b-blue" style="margin-left:auto;">方案 ${scheme} · 美西区 Supabase</span>
-        </div>
-
-        <div style="margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="font-size:13px;">已绑定机器人（原有 AccountRobots）</strong>
-            <button class="btn btn-light" style="padding:3px 10px; font-size:12px;" onclick="toast('已刷新绑定状态')">刷新</button>
-          </div>
-          <div class="desk-robots-row">
-            <span>WatcheRobot · <code>WR-80B5-4EEF-B078</code></span>
-            <span class="badge b-green">● 在线 · AI Chat 凭证有效</span>
-          </div>
-        </div>
-
-        <div class="desk-sub-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <div style="display:flex; align-items:center; gap:8px;"><b>语音服务与额度</b><span class="badge ${st.badge}">${st.name}</span></div>
-            <span style="font-size:12px; color:var(--muted);">${st.renew} · 待机 0 消耗</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:baseline;">
-            <div>${isPayg?'永久额度包剩余':'月度额度剩余'}：<b style="font-size:26px; color:${mainPct<=15?'var(--red)':'var(--ink)'};">${mainPct}%</b></div>
-            <div style="font-size:12px; color:var(--muted);">专属复刻槽：<b>${clones.length} / ${st.cloneSlots}</b>${st.cloneSlots===0?'（需升级含复刻档位）':''}</div>
-          </div>
-          <div class="bar-bg"><div class="bar-fg ${barClass(mainPct)}" style="width:${mainPct}%"></div></div>
-          <div class="kv"><span>当前激活人格与音色</span><span><b>${curP.name}</b>（${curP.voice}）</span></div>
-          <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
-            <button class="btn btn-dark" onclick="openPersonaManager()">🎭 管理人格与音色</button>
-            <button class="btn btn-blue" onclick="openCloneModal()">🎙️ 5 秒定制复刻音色</button>
-            <button class="btn btn-light" onclick="switchMode('web')">前往官网选购 ↗</button>
-            <button class="btn btn-light" onclick="openRedeem()">🎟️ 兑换激活码</button>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:10px;">
-          <button class="btn btn-light" onclick="doLogout()">退出登录（测登录/重置流程）</button>
-          <button class="btn btn-light" style="color:var(--red); border-color:#fecaca;" onclick="toast('原有按钮：DeleteAccountAction')">注销账号</button>
-        </div>
-      </div>`;
-  }
-
-  /* ==================== 4. XIAOZHI MANAGER-WEB ==================== */
-  function renderOps() {
-    const pm = pctMonth(), curP = activePersona();
-    const navBtn = (id, label) => `<button onclick="setXzTab('${id}')" style="border:none; padding:7px 14px; border-radius:8px; font-size:12.5px; font-weight:600; background:${xzTab===id?'#2858d1':'transparent'}; color:${xzTab===id?'#fff':'#334155'};">${label}</button>`;
-    let body = '';
-
-    if (xzTab === 'devices') {
-      body = `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-            <div>
-              <b>设备管理（DeviceManagement · 单向代理联动美西 Supabase）</b>
-              <div style="font-size:12px; color:var(--muted);">前台用户只看百分比，智控台同时看百分比 + 精确内部点数；操作会真实发邮件到右上角模拟邮箱。</div>
-            </div>
-            <span class="badge b-green">● AWS 美西 us-west-2 合规闭环</span>
-          </div>
-          <table class="ops-table">
-            <thead><tr><th>设备 MAC / 编号</th><th>联动 Supabase 账号</th><th>当前方案与人格</th><th>剩余额度（百分比 / 内部点）</th><th>管理操作</th></tr></thead>
-            <tbody>
-              <tr>
-                <td><code>80:b5:4e:ef:b0:78</code><br/><span style="font-size:11px;color:var(--muted);">WR-80B5-4EEF-B078</span></td>
-                <td><b>${auth.email}</b><br/><span class="badge b-green">AI Chat 凭证有效</span></td>
-                <td><span class="badge ${st.badge}">${st.name}</span><br/><span style="font-size:11.5px;color:var(--muted);">人格：<b>${curP.name}</b></span></td>
-                <td><b>月度 ${pm}%</b>（${st.mLeft}/${st.mTot} 点）<br/><span style="font-size:11.5px;color:var(--muted);">永久包：${st.packLeft} 点</span></td>
-                <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="opsMonthlyReset()">🔄 月初重置并发邮件</button>
-                  <button class="btn btn-light" style="padding:3px 9px; font-size:12px;" onclick="opsGiftPoints()">+ 补 500 永久点</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>`;
-    } else if (xzTab === 'agents') {
-      body = `
-        <div class="card" style="margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <b>官方智能体模板库（AgentTemplateManagement）</b>
-            <button class="btn btn-blue" onclick="openAddTemplate()">+ 新建官方模板</button>
-          </div>
-          <table class="ops-table">
-            <thead><tr><th>模板名称</th><th>开放档位</th><th>默认音色</th><th>性格设定摘要</th><th>默认工具</th></tr></thead>
-            <tbody>
-              ${TEMPLATES.map(t => `<tr><td><b>${t.name}</b> <span class="badge b-gray">${t.lang}</span></td><td><span class="badge b-blue">${t.tier}</span></td><td>${t.voice}</td><td>${t.style}</td><td>${t.tools.join(' · ')}</td></tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-        <div class="card">
-          <div style="font-weight:700; margin-bottom:8px;">工具与 MCP 插件权限（ToolManagement）</div>
-          ${XZ_TOOLS.map((t,i) => `<div class="kv"><div><b>${t.name}</b> <span class="badge b-gray">${t.scope}</span></div><div style="display:flex; gap:6px; align-items:center;"><span class="badge b-blue">${t.tier}</span><button class="btn btn-light" style="padding:2px 8px; font-size:11.5px;" onclick="toggleTool(${i})">${t.enabled?'启用':'停用'}</button></div></div>`).join('')}
-        </div>`;
-    } else if (xzTab === 'models') {
-      const k1Cnt = CLONE_POOL.filter(c=>c.keyPool==='Cartesia-Key-01' && c.status!=='deleted').length;
-      const k2Cnt = CLONE_POOL.filter(c=>c.keyPool==='Cartesia-Key-02' && c.status!=='deleted').length;
-      body = `
-        <div class="grid-3" style="margin-bottom:14px;">
-          <div class="card" style="padding:14px;">
-            <div style="font-size:12px; color:var(--muted);">VILab → 阿里云共享 Key 池（1x）</div>
-            <div style="font-size:20px; font-weight:800; margin:4px 0; color:var(--green);">$1,240.50 <span style="font-size:12px; font-weight:500; color:var(--muted);">BSS 真实余额</span></div>
-            <div style="font-size:11.5px; color:var(--muted);">全模型 100% 收口 VILab · 小智零厂商密钥</div>
-          </div>
-          <div class="card" style="padding:14px;">
-            <div style="font-size:12px; color:var(--muted);">VILab → Cartesia 共享 Master Key 池</div>
-            <div style="font-size:18px; font-weight:800; margin:4px 0;">Key-01: ${k1Cnt}/100 · Key-02: ${k2Cnt}/100</div>
-            <div style="font-size:11.5px; color:var(--muted);">满槽自动分片到 Key-02 · 402/429 自动故障切换</div>
-          </div>
-          <div class="card" style="padding:14px;">
-            <div style="font-size:12px; color:var(--muted);">为什么同 Key 不会串音色？</div>
-            <div style="font-size:13px; font-weight:700; margin:4px 0; color:var(--blue);">user_id ↔ voice_id ↔ key_pool_id</div>
-            <div style="font-size:11.5px; color:var(--muted);">按用户强隔离，TTS 自动路由回创建它的那把 Key</div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-            <div>
-              <b>共享 Key 复刻音色隔离池（Supabase <code>user_cloned_voices</code> × VILab 多 Key 分片）</b>
-              <div style="font-size:12px; color:var(--muted);">所有用户共用公司 Master Key，但每个 <code>voice_id</code> 强绑定归属邮箱与所在 Key；你在 App 里新复刻的音色会实时出现在这里！</div>
-            </div>
-            <button class="btn btn-light" style="padding:4px 10px; font-size:12px;" onclick="opsReclaimExpired()">🧹 清理超 14 天过期槽位（调 DELETE）</button>
-          </div>
-          <table class="ops-table">
-            <thead><tr><th>Voice ID（厂商侧）</th><th>归属用户（强隔离）</th><th>所在共享 Key 池</th><th>音色名称</th><th>生命周期状态</th><th>操作</th></tr></thead>
-            <tbody>
-              ${CLONE_POOL.map((c, idx) => `
-                <tr>
-                  <td><code>${c.voiceId}</code></td>
-                  <td><b>${c.userEmail}</b></td>
-                  <td><span class="badge b-purple">${c.keyPool}</span></td>
-                  <td>${c.label}</td>
-                  <td><span class="badge ${c.status==='active'?'b-green':c.status==='grace'?'b-amber':'b-red'}">${c.status==='active'?'正常活跃':c.status==='grace'?'宽限期（待回收）':'已调 DELETE 销毁'}</span><div style="font-size:11px;color:var(--muted);">${c.expires}</div></td>
-                  <td>${c.status!=='deleted'?`<button class="btn btn-light" style="padding:2px 8px; font-size:11.5px; color:var(--red);" onclick="opsDeleteClone(${idx})">物理销毁</button>`:'已释放槽位'}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-
-        <div class="card">
-          <div style="font-weight:700; margin-bottom:8px;">模型与音色分级路由（100% 走 VILab，对 C 端隐藏厂商）</div>
-          <table class="ops-table">
-            <thead><tr><th>对外展示名</th><th>内部逻辑路由（VILab）</th><th>开放规则</th><th>扣点倍率</th></tr></thead>
-            <tbody>
-              ${XZ_VOICES.map(v => `<tr><td><b>${v.label}</b></td><td><code>${v.internal}</code></td><td><span class="badge b-blue">${v.tier}</span></td><td><span class="badge ${v.rate==='3x'?'b-amber':'b-gray'}">${v.rate}</span></td></tr>`).join('')}
-            </tbody>
-          </table>
-        </div>`;
-    } else {
-      body = `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-            <div><b>激活码与订单台账（参数字典新增菜单 · 代理读写美西 Supabase）</b></div>
-            <button class="btn btn-blue" onclick="openGenCodeModal()">+ 配置并生成激活码</button>
-          </div>
-          <table class="ops-table">
-            <thead><tr><th>16 位激活码</th><th>商品 / 订单</th><th>状态</th><th>操作</th></tr></thead>
-            <tbody>
-              ${CODES.map((c, idx) => `
-                <tr>
-                  <td><code>${c.code}</code></td>
-                  <td>${c.sku}（${c.order}）</td>
-                  <td><span class="badge ${c.status==='claimed'?'b-green':c.status==='revoked'?'b-red':'b-amber'}">${c.status==='claimed'?'已核销 · '+c.by:c.status==='revoked'?'已作废':'待核销'}</span></td>
-                  <td>${c.status==='unclaimed' ? `<button class="btn btn-light" style="padding:3px 8px; font-size:11.5px; margin-right:6px;" onclick="resendCodeMail(${idx})">发邮件</button><button class="btn btn-light" style="padding:3px 8px; font-size:11.5px; color:var(--red);" onclick="opsRevoke(${idx})">作废</button>` : '—'}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>`;
-    }
-
-    return `
-      <div style="border:1px solid #cbd5e1; border-radius:16px; overflow:hidden; background:#f4f7fb; box-shadow:0 12px 32px rgba(0,0,0,0.06);">
-        <div style="background:#fff; border-bottom:1px solid #e2e8f0; padding:10px 18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <strong style="color:#2858d1; font-size:15px;">小智智控台 · manager-web</strong>
-            ${navBtn('devices', '📱 设备与账号联动')}
-            ${navBtn('agents', '🤖 智能体模板与工具')}
-            ${navBtn('models', '🎙️ 模型、共享 Key 池与复刻槽')}
-            ${navBtn('accounts', '🎟️ 激活码与订单')}
-          </div>
-          <span class="badge b-blue">美西生产：orulink_us (us-west-2)</span>
-        </div>
-        <div style="padding:18px;">${body}</div>
-      </div>`;
-  }
-
-  /* ==================== CORE ACTIONS ==================== */
-  function applyPurchase(type, name, pts, usd) {
-    st.paidTotalUsd = (st.paidTotalUsd || 0) + usd;
-    if (type === 'plus') {
-      st = { ...st, tier:'plus', name:'Plus 会员', badge:'b-blue', mTot:800, mLeft:800, renew:'有效至 2027-01-14', lang:'全多语种（英/中/日/韩/西/法/德）', maxCustom:1, cloneSlots:0 };
-    } else if (type === 'pro') {
-      st = { ...st, tier:'pro', name: scheme==='C'?'全能年卡尊享':'Pro 旗舰版', badge:'b-amber', mTot:2000, mLeft:2000, renew: scheme==='C'?'有效至 2027-12-14':'有效至 2027-01-14', lang:'全多语种 + 语音秒切', maxCustom:3, cloneSlots:1 };
-    } else if (type.startsWith('payg_')) {
-      const unlockClone = (type === 'payg_mid' || type === 'payg_large' || st.paidTotalUsd >= 14.99);
-      st = { ...st, tier:'payg', name: unlockClone?'按量付费 · 已解锁复刻':'按量付费 · 全多语种', badge: unlockClone?'b-amber':'b-blue', packTot: st.packTot + pts, packLeft: st.packLeft + pts, renew:'永久有效 · 用完回落免费英文', lang:'全多语种 + 40+ 音色', maxCustom: unlockClone?3:1, cloneSlots: unlockClone?1:0 };
-    } else {
-      st.packTot += pts; st.packLeft += pts;
-    }
-    LEDGER.unshift({ t:'刚刚', d:`入账：${name}`, pts:+pts });
-  }
-
-  function openCheckout(name, price, type, desc, pts, usd) {
-    const isCodeOnly = (delivery === 'code');
-    showModal(`
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">Shopify 结账模拟（数字商品 · 无需发货）</h3>
-        <button class="btn btn-light" onclick="closeModal()">✕</button>
+        <span class="pill pill-test">账号：watcher · 海外 8 通道已就绪</span>
       </div>
-      <div class="quota"><b>${name}</b> — <b>${price}</b><br/><span style="color:var(--muted);">${desc}</span></div>
-      <div style="font-size:12px; padding:8px 10px; border-radius:8px; background:${isCodeOnly?'var(--amber-bg)':'var(--blue-bg)'}; color:${isCodeOnly?'var(--amber)':'var(--blue)'}; margin-bottom:10px;">
-        当前交付模式：<b>${isCodeOnly ? '策略 2（全员纯激活码）— 付款后一律发 16 位码至邮箱，App 手动核销' : '策略 1（邮箱自动匹配 + 码兜底）— 命中 ' + auth.email + ' 将 3 秒自动到账'}</b>
-      </div>
-      <label style="font-size:12.5px; font-weight:600;">结账邮箱（用于收确认信或 16 位激活码）</label>
-      <input class="inp" id="ck-email" value="${auth.email}" />
-      ${!isCodeOnly ? `<label style="display:flex; align-items:center; gap:6px; font-size:12.5px; margin-bottom:12px;"><input type="checkbox" id="ck-gift" /> 买来送人（强制发 16 位激活码，不直接入账）</label>` : ''}
-      <button class="btn btn-dark btn-full" onclick="confirmPay('${name}','${price}','${type}',${pts},${usd})">模拟 PayPal 支付 ${price}</button>
-    `);
-  }
+      <div class="xz-body">${tabHtml}</div>
+    </div>
+  `;
+}
 
-  function confirmPay(name, price, type, pts, usd) {
-    const email = (document.getElementById('ck-email').value || '').trim();
-    const gift = document.getElementById('ck-gift') ? document.getElementById('ck-gift').checked : false;
-    const mustCode = (delivery === 'code') || gift || (email.toLowerCase() !== auth.email.toLowerCase());
-
-    if (!mustCode) {
-      applyPurchase(type, name, pts, usd);
-      pushEmail(email, `订单到账通知：${name} 已自动生效 🎉`,
-        `你好，你的订单 ${name}（${price}）已支付成功。系统已通过邮箱自动匹配你的美西区账号 ${email}，3 秒热生效，无需任何激活码。`);
-      showModal(`
-        <h3 style="margin:0 0 8px; color:var(--green);">✅ 邮箱自动匹配成功 · 3 秒已到账</h3>
-        <p style="font-size:13px;">已自动入账至账号 <b>${email}</b>，确认邮件已发往右上角「📬 模拟邮箱」。</p>
-        <div style="display:flex; gap:8px; margin-top:12px;">
-          <button class="btn btn-dark" onclick="closeModal(); switchMode('app');">去手机 App 查看</button>
-          <button class="btn btn-light" onclick="closeModal(); openInbox();">打开模拟邮箱</button>
-        </div>
-      `);
-    } else {
-      const code = 'WRP-' + Math.random().toString(36).substring(2,6).toUpperCase() + '-' + Math.floor(1000+Math.random()*9000);
-      CODES.unshift({ code, sku: name, type, pts, order: '#1026', status: 'unclaimed', by: '—' });
-      pushEmail(email, `你的 WatcheRobot ${name} 16 位激活码已送达`,
-        `你好，感谢购买 ${name}（${price}）。请复制下方 16 位激活码，或直接点击一键激活按钮打开 App 核销生效：`, code);
-      showModal(`
-        <h3 style="margin:0 0 8px;">🎟️ 16 位激活码已生成并发送至模拟邮箱</h3>
-        <div class="code-card">${code}</div>
-        <p style="font-size:12.5px; color:var(--muted);">触发原因：${delivery==='code'?'当前为「策略 2：全员纯激活码」模式':gift?'你勾选了买来送人':'结账邮箱未命中当前登录账号'}。已发邮件至 <b>${email}</b>。</p>
-        <div style="display:flex; gap:8px; margin-top:12px;">
-          <button class="btn btn-blue" onclick="closeModal(); openInbox();">📬 去模拟邮箱一键核销</button>
-          <button class="btn btn-light" onclick="closeModal(); switchMode('ops'); setXzTab('accounts');">去智控台看台账</button>
-        </div>
-      `);
-    }
-    render();
-  }
-
-  /* ==================== SHARED-KEY VOICE CLONE MODAL ==================== */
-  function openCloneModal() {
-    const mine = myClones();
-    if (st.cloneSlots === 0) {
-      const guide = scheme === 'A'
-        ? '在方案 A 中，定制声音复刻内置于 <b>Pro 旗舰版（$16.99/月）</b>，绝不作为独立订阅售卖（避免仅有复刻槽但无高级对话额度的问题）。'
-        : scheme === 'B'
-        ? '在方案 B 中，单次或累计购买满 <b>$14.99 畅聊额度包</b> 即自动解锁 1 个定制复刻音色槽位，无月费！'
-        : '在方案 C 中，升级 <b>$99/年 全能年卡</b> 即自动包含 1 个专属定制复刻音色槽位。';
-      showModal(`
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0;">🎙️ 专属 5 秒声音复刻</h3>
-          <button class="btn btn-light" onclick="closeModal()">✕</button>
-        </div>
-        <div class="quota" style="background:var(--amber-bg); color:var(--amber);"><b>当前档位暂未解锁声音复刻槽位</b><br/>${guide}</div>
-        <div style="display:flex; gap:8px; margin-top:12px;">
-          <button class="btn btn-dark" onclick="closeModal(); switchMode('web');">去官网升级解锁</button>
-          <button class="btn btn-light" onclick="closeModal()">关闭</button>
-        </div>
-      `);
-      return;
-    }
-
-    showModal(`
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">🎙️ 我的专属定制复刻音色（槽位 ${mine.length} / ${st.cloneSlots}）</h3>
-        <button class="btn btn-light" onclick="closeModal()">✕</button>
-      </div>
-      <div style="font-size:12px; color:var(--muted); margin-bottom:12px; background:var(--soft); padding:9px 11px; border-radius:8px;">
-        <b>底层安全隔离说明：</b>App 上传 5 秒样本 → <code>manager-api</code> 验权 → <code>VILab-server</code> 在公司共享 Master Key 池（Cartesia-Key-01/02）自动挑空槽位生成 <code>voice_id</code> → 写入 Supabase <code>user_cloned_voices</code> 强绑定 <b>${auth.email}</b>，其他用户绝对不可见、不可调用！
-      </div>
-      ${mine.length > 0 ? `
-        ${mine.map(c => `
-          <div class="slot-card active">
-            <div>
-              <b>✨ ${c.label}</b> <span class="badge b-purple">${c.keyPool}</span>
-              <div style="font-size:11.5px; color:var(--muted);">厂商 ID：<code>${c.voiceId}</code> · 仅 ${auth.email} 可用</div>
-            </div>
-            <button class="btn btn-light" style="color:var(--red); padding:4px 10px; font-size:12px;" onclick="userDeleteClone('${c.voiceId}')">删除并释放槽位</button>
-          </div>
-        `).join('')}
-        <p style="font-size:12px; color:var(--green);">✅ 你现在可以在「小智人格与音色」里选中该定制音色，也可以切到「🛠️ 小智智控台 → 模型、共享 Key 池与复刻槽」查看它如何被强隔离管理！</p>
-      ` : `
-        <label style="font-size:12.5px; font-weight:600;">给你的专属音色起个名字</label>
-        <input class="inp" id="cl-name" value="Alex 本人声音" />
-        <label style="font-size:12.5px; font-weight:600;">上传 / 录制 5–10 秒干声样本</label>
-        <div style="border:1.5px dashed var(--line); border-radius:10px; padding:12px; text-align:center; margin:4px 0 10px; background:#fafaf8;">
-          <span style="font-size:12.5px; color:var(--muted);">🎤 已就绪模拟 6 秒英文/中文清晰样本（<code>sample_alex_6s.wav</code> · 瞬时即用即弃）</span>
-        </div>
-        <label style="display:flex; align-items:flex-start; gap:7px; font-size:12px; margin-bottom:12px;">
-          <input type="checkbox" id="cl-bipa" checked style="margin-top:3px;" />
-          <span>我已阅读并同意 <b>BIPA 声纹授权条款</b>：确认上传声音为本人或已获本人明确授权，原始音频生成声纹后立即销毁，套餐过期满 14 天将自动物理删除云端声纹。</span>
-        </label>
-        <button class="btn btn-dark btn-full" onclick="doCreateClone()">🚀 一键 5 秒复刻（分配共享 Key 池槽位）</button>
-      `}
-    `);
-  }
-
-  function doCreateClone() {
-    if (!document.getElementById('cl-bipa').checked) return toast('请先勾选 BIPA 声纹授权条款');
-    const label = (document.getElementById('cl-name').value || '我的专属音色').trim();
-    const vid = 'vc_cart_' + Math.random().toString(36).substring(2,8);
-    // Auto-select Key Pool with capacity
-    const k1Cnt = CLONE_POOL.filter(c=>c.keyPool==='Cartesia-Key-01' && c.status!=='deleted').length;
-    const assignedKey = k1Cnt < 100 ? 'Cartesia-Key-01' : 'Cartesia-Key-02';
-    CLONE_POOL.unshift({
-      voiceId: vid, userEmail: auth.email, label,
-      keyPool: assignedKey, slotIdx: `${k1Cnt+1}/100`,
-      status: 'active', expires: st.renew
-    });
-    // Auto-bind to active persona
-    activePersona().voice = `✨ ${label}（复刻 3x）`;
-    pushEmail(auth.email, `专属声音复刻完成：${label} 已上线`,
-      `你好，你的定制复刻音色「${label}」已创建完成（原始样本已即刻销毁，符合 BIPA 规范），已自动绑定至你的账号 ${auth.email} 并设为当前小智音色。`);
-    render(); openCloneModal();
-    toast(`🎉 复刻成功！已分配至 ${assignedKey}（${vid}），切到智控台可查看隔离记录`);
-  }
-
-  function userDeleteClone(vid) {
-    const idx = CLONE_POOL.findIndex(c => c.voiceId === vid);
-    if (idx >= 0) CLONE_POOL[idx].status = 'deleted';
-    activePersona().voice = 'Jennifer（Standard 1x）';
-    render(); openCloneModal();
-    toast('已调用 VILab DELETE /voices/' + vid + '，物理销毁声纹并释放共享 Key 槽位');
-  }
-
-  function opsDeleteClone(idx) {
-    const c = CLONE_POOL[idx];
-    c.status = 'deleted';
-    pushEmail(c.userEmail, `声音复刻槽位已清理通知：${c.label}`,
-      `你好，你的定制复刻音色「${c.label}」（${c.voiceId}）已按规范执行物理销毁（DELETE /voices/${c.voiceId}），原声纹数据已彻底清除。`);
-    render(); toast('已物理销毁 ' + c.voiceId + ' 并释放 ' + c.keyPool + ' 槽位');
-  }
-
-  function opsReclaimExpired() {
-    let cnt = 0;
-    CLONE_POOL.forEach(c => {
-      if (c.status === 'grace') {
-        c.status = 'deleted'; cnt++;
-        pushEmail(c.userEmail, `到期宽限期结束：定制音色「${c.label}」已自动回收`,
-          `你好，因你的套餐过期已满 14 天宽限期，系统已自动调用 DELETE /voices/${c.voiceId} 物理销毁云端声纹并释放槽位。随时续费可重新 5 秒复刻。`);
-      }
-    });
-    render();
-    toast(cnt > 0 ? `🧹 已自动清理 ${cnt} 个超期槽位并发通知邮件！` : '当前没有超期宽限槽位需要清理');
-  }
-
-  /* ==================== OTHER MODALS ==================== */
-  function openCompareModal() {
-    showModal(`
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">📊 3 套商业方案 + 2 套交付策略全景对比</h3>
-        <button class="btn btn-light" onclick="closeModal()">✕</button>
-      </div>
-      <table class="ops-table" style="margin-bottom:14px;">
-        <thead><tr><th>维度</th><th>方案 A（推荐）<br/>分级会员 + 加油包</th><th>方案 B<br/>纯按额度点卡制</th><th>方案 C<br/>极简年卡 2 档制</th></tr></thead>
-        <tbody>
-          <tr><td><b>基础免费档</b></td><td>英文 1x（阿里云）</td><td>英文 1x（阿里云）</td><td>英文 1x（阿里云）</td></tr>
-          <tr><td><b>付费结构</b></td><td>Plus $7.99 / Pro $16.99<br/>+ 永久补充包</td><td>无月费，买永久额度包<br/>$4.99 / $14.99 / $39.99</td><td>仅 1 个付费 SKU：<br/>$99/年 全能年卡</td></tr>
-          <tr><td><b>定制复刻音色<br/>（绝不单独卖）</b></td><td>内置于 <b>Pro 档</b>（1 槽位）<br/>过期 14 天自动回收</td><td>满 <b>$14.99 档</b>自动解锁<br/>余额清零 30 天回收</td><td>内置于 <b>$99 年卡</b>（1 槽位）<br/>到期 14 天自动回收</td></tr>
-          <tr><td><b>PayPal 一期适配</b></td><td>30天/365天通行证直接卖</td><td>天然 100% 契合一次性收款</td><td>天然 100% 契合一次性收款</td></tr>
-          <tr><td><b>适用阶段</b></td><td><b>主力推荐</b>：兼顾轻/重度用户与复购</td><td>适合主打“零订阅焦虑”的众筹/首销期</td><td>适合硬件捆绑售卖、极简运营团队</td></tr>
-        </tbody>
-      </table>
-      <div class="quota" style="margin-bottom:0;">
-        <b>2 套 Shopify 交付策略对比：</b><br/>
-        • <b>策略 1（推荐 · 邮箱自动匹配 + 码兜底）</b>：自用无感秒到账，未匹配/送礼发 16 位码，转化率最高。<br/>
-        • <b>策略 2（初期极简 · 全员纯激活码）</b>：前期连邮箱反查都不用做，100% 发 16 位码到邮箱，上线最快，后期可无痛切到策略 1。
-      </div>
-    `);
-  }
-
-  function simTalk(mult) {
-    const cost = 10 * mult;
-    if (scheme === 'B' && st.packLeft > 0) {
-      st.packLeft = Math.max(0, st.packLeft - cost);
-    } else if (st.mLeft >= cost) {
-      st.mLeft -= cost;
-    } else {
-      const rem = cost - st.mLeft; st.mLeft = 0;
-      st.packLeft = Math.max(0, st.packLeft - rem);
-    }
-    LEDGER.unshift({ t:'刚刚', d:`有效语音对话（10分钟 · ${mult===3?'Studio/复刻 3x':'Standard 1x'}）`, pts:-cost });
-    if (pctMonth() <= 15 && st.packLeft === 0) {
-      pushEmail(auth.email, 'WatcheRobot 提醒：语音额度仅剩 ' + pctMonth() + '%',
-        `你好，你的账号 ${auth.email} 剩余额度已低于 15%。开机待机不会消耗额度，如需继续高频对话可在官网补充额度。`);
-      toast('⚠️ 剩余不足 15%，已自动发低余额提醒邮件到模拟邮箱！');
-    } else {
-      toast(`已模拟 10 分钟有效语音对话（扣除 ${cost} 内部点）`);
-    }
-    render();
-  }
-
-  function opsMonthlyReset() {
-    st.mLeft = st.mTot;
-    LEDGER.unshift({ t:'刚刚', d:'系统月初重置月度额度至 100%', pts:+st.mTot });
-    pushEmail(auth.email, '你的 WatcheRobot 月度语音额度已重置为 100% 🎉',
-      `你好，你的 ${st.name} 新周期月度额度已重置为 100%（永久补充包继续保留）。`);
-    render(); toast('✅ 已重置月度额度并发送邮件！');
-  }
-  function opsGiftPoints() {
-    st.packTot += 500; st.packLeft += 500;
-    LEDGER.unshift({ t:'刚刚', d:'智控台管理员补充 500 永久点', pts:+500 });
-    pushEmail(auth.email, '你收到了一笔 WatcheRobot 永久额度补充', `你好，管理员已为你的账号 ${auth.email} 补充永久语音额度，永不过期。`);
-    render(); toast('✅ 已补充 500 永久点并发送邮件！');
-  }
-  function openGenCodeModal() {
-    showModal(`
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">配置并生成 16 位激活码</h3>
-        <button class="btn btn-light" onclick="closeModal()">✕</button>
-      </div>
-      <label style="font-size:12.5px; font-weight:600;">选择权益类型</label>
-      <select class="inp" id="gc-type">
-        <option value="plus|Plus 30天通行证|800|7.99">Plus 30天通行证（方案 A）</option>
-        <option value="pro|Pro 30天旗舰版（含1复刻槽）|2000|16.99">Pro 30天旗舰版（含 1 复刻槽）</option>
-        <option value="payg_mid|畅聊永久额度包（方案 B · 含复刻解锁）|1800|14.99">畅聊永久额度包（方案 B · 解锁复刻）</option>
-      </select>
-      <label style="font-size:12.5px; font-weight:600;">接收激活码的用户邮箱</label>
-      <input class="inp" id="gc-email" value="${auth.email}" />
-      <button class="btn btn-blue btn-full" onclick="doGenCode()">生成激活码并发邮件</button>
-    `);
-  }
-  function doGenCode() {
-    const [type, sku, pts, usd] = document.getElementById('gc-type').value.split('|');
-    const to = (document.getElementById('gc-email').value || auth.email).trim();
-    const code = 'WRP-' + Math.random().toString(36).substring(2,6).toUpperCase() + '-' + Math.floor(1000+Math.random()*9000);
-    CODES.unshift({ code, sku, type, pts:Number(pts), order:'智控台配置', status:'unclaimed', by:'—' });
-    pushEmail(to, `你的 WatcheRobot ${sku} 激活码已送达`, `你好，管理员已为你配置专属 16 位激活码（${sku}），点击下方按钮一键核销生效：`, code);
-    closeModal(); render(); toast('✅ 已生成激活码 ' + code + ' 并发送至模拟邮箱！');
-  }
-  function resendCodeMail(idx) {
-    const c = CODES[idx];
-    pushEmail(auth.email, `重发：你的 WatcheRobot ${c.sku} 激活码`, `你好，这是重发的 16 位激活码（${c.order}），点击下方按钮一键激活：`, c.code);
-    toast('📬 已重发至模拟邮箱');
-  }
-  function opsRevoke(idx) { CODES[idx].status = 'revoked'; render(); toast('已作废激活码'); }
-  function toggleTool(i) { XZ_TOOLS[i].enabled = !XZ_TOOLS[i].enabled; render(); }
-
-  function openAddTemplate() {
-    showModal(`
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">新建官方智能体模板</h3>
-        <button class="btn btn-light" onclick="closeModal()">✕</button>
-      </div>
-      <label style="font-size:12.5px; font-weight:600;">模板名称</label><input class="inp" id="nt-name" placeholder="例如：英语口语教练 Leo" />
-      <label style="font-size:12.5px; font-weight:600;">性格摘要</label><input class="inp" id="nt-style" placeholder="例如：地道美式纠音、鼓励式对话" />
-      <button class="btn btn-blue btn-full" onclick="saveNewTemplate()">保存并同步下发</button>
-    `);
-  }
-  function saveNewTemplate() {
-    const name = (document.getElementById('nt-name').value || '').trim();
-    if (!name) return toast('请输入模板名称');
-    TEMPLATES.push({ id:'tpl-'+Date.now(), name, tier:'付费/额度', lang:'全多语种', voice:'Skylar（Studio 3x）', style:document.getElementById('nt-style').value||'自定义官方模板', tools:['天气与时间'] });
-    closeModal(); render(); toast('✅ 已新建官方模板');
-  }
-
-  function openInbox() {
-    INBOX.forEach(m => m.unread = false); updateInboxBadge();
-    showModal(`
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="margin:0;">📬 模拟用户邮箱（hello@orulink.ai）</h3>
-        <button class="btn btn-light" onclick="closeModal()">✕</button>
-      </div>
-      ${INBOX.map(m => `
-        <div class="mail-item">
-          <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted);"><span>收件人：${m.to}</span><span>${m.time}</span></div>
-          <div style="font-weight:700; font-size:13.5px; margin:3px 0 5px;">${m.subject}</div>
-          <div style="font-size:12.5px; color:#333;">${m.body}</div>
-          ${m.code ? `<div class="code-card" style="font-size:15px; padding:8px; margin:8px 0;">${m.code}</div><button class="btn btn-blue" style="padding:5px 12px; font-size:12px;" onclick="quickRedeemFromMail('${m.code}')">⚡ 一键打开 App 核销此码</button>` : ''}
-        </div>
-      `).join('')}
-    `);
-  }
-
-  function quickRedeemFromMail(code) { closeModal(); switchMode('app'); if(!auth.loggedIn){auth.loggedIn=true;} doRedeemCode(code); }
-  function openRedeem() {
-    const avail = CODES.filter(c => c.status === 'unclaimed');
-    showModal(`
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">🎟️ 兑换 16 位激活码</h3>
-        <button class="btn btn-light" onclick="closeModal()">✕</button>
-      </div>
-      <p style="margin:0 0 8px; font-size:12px; color:var(--muted);">可用测试码：${avail.map(c=>`<a href="javascript:void(0)" style="color:var(--blue); margin-right:8px;" onclick="document.getElementById('rd-in').value='${c.code}'">${c.code}</a>`).join('') || '暂无'}</p>
-      <input class="inp" id="rd-in" placeholder="WRP-XXXX-XXXX" />
-      <button class="btn btn-dark btn-full" onclick="doRedeemCode(document.getElementById('rd-in').value)">立即核销</button>
-    `);
-  }
-  function doRedeemCode(raw) {
-    const code = (raw || '').trim().toUpperCase();
-    const c = CODES.find(x => x.code === code && x.status === 'unclaimed');
-    if (!c) return toast('激活码无效或已被核销');
-    c.status = 'claimed'; c.by = auth.email;
-    applyPurchase(c.type, `激活码 ${c.sku}`, c.pts || 800, c.type==='payg_mid'?14.99:9.99);
-    closeModal(); render(); toast(`🎉 激活成功！${c.sku} 已绑定至 ${auth.email}`);
-  }
-
-  function openPlanSheet() {
-    const pm = pctMonth(), pp = pctPack();
-    showModal(`
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">语音服务与额度详情（方案 ${scheme}）</h3>
-        <button class="btn btn-light" onclick="closeModal()">✕</button>
-      </div>
-      <div class="quota">
-        <div style="display:flex; justify-content:space-between; align-items:center;"><b>${st.name}</b><span class="badge ${st.badge}">${st.renew}</span></div>
-        <div style="margin-top:8px;">月度剩余 <b>${pm}%</b>${st.packTot>0 ? ` · 永久额度包剩余 <b>${pp}%</b>` : ''}</div>
-        <div class="bar-bg"><div class="bar-fg ${barClass(pm)}" style="width:${pm}%"></div></div>
-        <div style="font-size:11.5px; color:var(--muted);">支持语种：${st.lang} · 定制复刻槽：${myClones().length}/${st.cloneSlots}</div>
-      </div>
-      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
-        <button class="btn btn-dark" onclick="closeModal(); switchMode('web');">去官网升级 / 买额度包 ↗</button>
-        <button class="btn btn-light" onclick="openRedeem()">🎟️ 兑换激活码</button>
-        <button class="btn btn-light" onclick="openCloneModal()">🎙️ 定制复刻音色</button>
-      </div>
-    `);
-  }
-
-  function openPersonaManager() {
-    const clones = myClones();
-    showModal(`
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0;">🎭 小智人格与音色</h3>
-        <button class="btn btn-light" onclick="closeModal()">✕</button>
-      </div>
-      <div style="margin-bottom:12px;">
-        <button class="btn btn-blue btn-full" onclick="openCloneModal()">🎙️ 管理我的 5 秒定制复刻音色（当前 ${clones.length}/${st.cloneSlots} 槽位）</button>
-      </div>
-      ${userPersonas.map(p => `
-        <div class="slot-card ${p.active?'active':''}">
-          <div>
-            <b>${p.name}</b> ${p.active?'<span class="badge b-green">当前使用</span>':''}
-            <div style="font-size:12px; color:var(--muted);">称呼：${p.callUser} · 音色：${p.voice}</div>
-          </div>
-          ${!p.active ? `<button class="btn btn-dark" style="padding:4px 10px; font-size:12px;" onclick="activatePersona('${p.id}')">切换</button>` : ''}
-        </div>
-      `).join('')}
-    `);
-  }
-  function activatePersona(id) {
-    const p = userPersonas.find(x => x.id === id);
-    if (p.type === 'custom' && st.maxCustom === 0) return toast('当前免费档仅支持官方预设人格，升级即可解锁自定义人格');
-    userPersonas.forEach(x => x.active = (x.id === id));
-    render(); openPersonaManager(); toast('✅ 已切换为「' + p.name + '」，3 秒热生效');
-  }
-
-  function showModal(html) { document.getElementById('modal-content').innerHTML = html; document.getElementById('modal').classList.add('open'); }
-  function closeModal() { document.getElementById('modal').classList.remove('open'); }
-  let toastTimer = null;
-  function toast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 3600); }
-  function render() {
-    const s = document.getElementById('stage');
-    if (mode === 'web') s.innerHTML = renderWeb();
-    else if (mode === 'app') s.innerHTML = renderApp();
-    else if (mode === 'desk') s.innerHTML = renderDesk();
-    else s.innerHTML = renderOps();
-  }
-  updateInboxBadge();
+function addOfficialPersona() {
+  const n = (document.getElementById('newOffName')?.value || '').trim();
+  const d = (document.getElementById('newOffDesc')?.value || '').trim() || '自定义官方演示人格';
+  if (!n) return toast('请输入人格名称', 'warn');
+  STATE.officialPersonas.push({ id: 'official_' + Date.now().toString(36), name: n, desc: d });
+  toast(`✅ 已新增官方人格「${n}」，现在切回 App/桌面端打开工作室即可看到！`);
   render();
+}
+
+function syncTopTabs() {
+  document.querySelectorAll('#viewTabs .demo-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === STATE.view);
+  });
+}
+
+function render() {
+  const s = document.getElementById('stage');
+  if (STATE.view === 'app') s.innerHTML = renderApp();
+  else if (STATE.view === 'desktop') s.innerHTML = renderDesktop();
+  else if (STATE.view === 'portal') s.innerHTML = renderPortal();
+  else s.innerHTML = renderConsole();
+}
+
+document.querySelectorAll('#viewTabs .demo-tab').forEach(b => {
+  b.addEventListener('click', () => { STATE.view = b.dataset.view; syncTopTabs(); render(); });
+});
+document.getElementById('envSelect').addEventListener('change', (e) => {
+  STATE.env = e.target.value;
+  toast(STATE.env === 'TEST' ? '已切换至 US-TEST 测试服视图（显示测试角标）' : '已切换至 PROD 正式版视图（隐藏测试角标）');
+  render();
+});
+document.getElementById('tierSelect').addEventListener('change', (e) => {
+  const v = e.target.value;
+  if (v === 'guest') { STATE.loggedIn = false; }
+  else {
+    STATE.loggedIn = true;
+    STATE.tier = v;
+    STATE.monthlyTotal = v === 'pro' ? 2000 : v === 'plus' ? 800 : 200;
+    STATE.monthlyLeft = Math.round(STATE.monthlyTotal * (v === 'pro' ? 0.91 : v === 'plus' ? 0.65 : 0.82));
+  }
+  render();
+});
+document.getElementById('btnSimTalk').addEventListener('click', () => {
+  if (!STATE.loggedIn) return toast('请先模拟登录', 'warn');
+  if (STATE.monthlyLeft >= 10) STATE.monthlyLeft -= 10;
+  else if (STATE.packLeft >= 10) STATE.packLeft -= 10;
+  else return toast('额度已耗尽，请升级或购买加油包', 'warn');
+  toast('🎙️ 模拟 5 分钟语音对话：已扣除 10 点（优先扣月度，用完顺延扣永久加油包）');
+  render();
+});
+
+render();
 </script>
 </body>
 </html>
